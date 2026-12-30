@@ -1,0 +1,1820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GEO &amp; AEO Deep Search Auditor — Interactive Portfolio Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --canvas: #0B1120;
+      --surface: #111C2E;
+      --surface-elevated: #152238;
+      --ink: #F1F5F9;
+      --muted: #94A3B8;
+      --border: #1E2D45;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--canvas);
+      background-image:
+        radial-gradient(circle at 15% 0%, rgba(37, 99, 235, 0.14), transparent 42%),
+        radial-gradient(circle at 85% 8%, rgba(13, 148, 136, 0.12), transparent 38%);
+      background-attachment: fixed;
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+    }
+
+    .exec-nav {
+      background: rgba(9, 14, 26, 0.92);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      box-shadow: 0 6px 24px rgba(2, 6, 23, 0.45);
+    }
+
+    .hotbar-nav {
+      background: rgba(11, 17, 32, 0.90);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+      box-shadow: 0 8px 24px rgba(2, 6, 23, 0.42);
+    }
+    .hotbar-scroll { scrollbar-width: none; -ms-overflow-style: none; }
+    .hotbar-scroll::-webkit-scrollbar { display: none; }
+    .hotbar-pill {
+      color: #94A3B8;
+      border: 1px solid transparent;
+      white-space: nowrap;
+      transition: all 0.16s ease;
+    }
+    .hotbar-pill:hover {
+      color: #F1F5F9;
+      background: rgba(30, 45, 69, 0.85);
+      border-color: rgba(148, 163, 184, 0.2);
+    }
+    .hotbar-pill.active {
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.92), rgba(13, 148, 136, 0.88));
+      color: #FFFFFF;
+      font-weight: 600;
+      border-color: rgba(96, 165, 250, 0.45);
+      box-shadow: 0 2px 10px rgba(37, 99, 235, 0.35);
+    }
+    .audit-anchor { scroll-margin-top: 128px; }
+
+    .brand-accent-text {
+      background: linear-gradient(100deg, #60A5FA 0%, #2DD4BF 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .brand-primary-btn {
+      background: linear-gradient(135deg, #1D4ED8 0%, #0D9488 100%);
+      box-shadow: 0 6px 20px rgba(29, 78, 216, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+    .brand-primary-btn:hover {
+      background: linear-gradient(135deg, #2563EB 0%, #14B8A6 100%);
+      box-shadow: 0 10px 26px rgba(29, 78, 216, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+    }
+    .brand-emblem-bg {
+      background: linear-gradient(135deg, #2563EB 0%, #0D9488 100%);
+    }
+
+    .bento-card {
+      background: var(--surface);
+      border: 1px solid #1E2D45;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(2, 6, 23, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.03);
+    }
+    .bento-card-lg {
+      background: var(--surface-elevated);
+      border: 1px solid #263854;
+      border-radius: 20px;
+      box-shadow: 0 14px 38px rgba(2, 6, 23, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+
+    .spotlight-hero-kpi {
+      background: linear-gradient(135deg, #172744 0%, #0E1A30 100%);
+      border: 1px solid rgba(59, 130, 246, 0.42);
+      color: #FFFFFF;
+      box-shadow: 0 10px 28px rgba(2, 6, 23, 0.45);
+    }
+    .spotlight-diagnosis {
+      background: linear-gradient(145deg, #142238 0%, #101B2E 100%);
+      border: 1px solid #263854;
+      box-shadow: 0 8px 26px rgba(2, 6, 23, 0.36);
+    }
+    .rec-card-critical {
+      background: linear-gradient(135deg, #2B141C 0%, #132035 55%);
+      border: 1px solid rgba(248, 113, 113, 0.28);
+      border-left: 5px solid #EF4444;
+    }
+    .rec-card-high {
+      background: linear-gradient(135deg, #2A2012 0%, #132035 55%);
+      border: 1px solid rgba(251, 191, 36, 0.28);
+      border-left: 5px solid #F59E0B;
+    }
+    .rec-card-medium {
+      background: linear-gradient(135deg, #132442 0%, #132035 55%);
+      border: 1px solid rgba(96, 165, 250, 0.24);
+      border-left: 5px solid #3B82F6;
+    }
+
+    .case-pill {
+      transition: all 0.18s ease;
+    }
+    .case-pill.active {
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.28), rgba(20, 184, 166, 0.22));
+      border-color: #38BDF8;
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35), 0 8px 22px rgba(2, 6, 23, 0.45);
+    }
+
+    .seg-tab { color: #94A3B8; border: 1px solid transparent; }
+    .seg-tab:hover { color: #F1F5F9; background: rgba(30, 45, 69, 0.8); }
+    .seg-tab.active {
+      background: #2563EB;
+      color: #FFFFFF;
+      font-weight: 600;
+      box-shadow: 0 2px 10px rgba(37, 99, 235, 0.38);
+    }
+
+    .signal-track { width: 100%; height: 8px; border-radius: 9999px; background: #1E293B; overflow: hidden; }
+    .signal-fill { height: 100%; border-radius: 9999px; transition: width 0.65s cubic-bezier(0.16, 1, 0.3, 1); }
+
+    .fade-in { animation: fadeSlideUp 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .kpi-clickable { cursor: pointer; position: relative; transition: transform 0.18s ease, border-color 0.18s ease; }
+    .kpi-clickable:hover { transform: translateY(-2px); border-color: #3B82F6; }
+    .kpi-info-dot {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      background: #1E2D45;
+      color: #94A3B8;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .kpi-clickable:hover .kpi-info-dot { background: #2563EB; color: #FFFFFF; }
+
+    #toast-wrap {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      pointer-events: none;
+    }
+    .toast-msg {
+      background: #152238;
+      color: #F1F5F9;
+      border: 1px solid #2A3F5F;
+      border-left: 4px solid #14B8A6;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      box-shadow: 0 12px 30px rgba(2, 6, 23, 0.55);
+      pointer-events: auto;
+      animation: fadeSlideUp 0.22s ease-out;
+    }
+
+    .modal-backdrop { background: rgba(2, 6, 23, 0.74); backdrop-filter: blur(8px); }
+
+    @media print {
+      .no-print { display: none !important; }
+      .print-only { display: block !important; }
+      body { background: #FFFFFF !important; background-image: none !important; color: #0F172A !important; }
+      .bento-card, .bento-card-lg, .spotlight-hero-kpi, .spotlight-diagnosis {
+        background: #FFFFFF !important;
+        color: #0F172A !important;
+        box-shadow: none !important;
+        border: 1px solid #CBD5E1 !important;
+        break-inside: avoid;
+      }
+      * { color: #0F172A !important; }
+    }
+    .print-only { display: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== EXECUTIVE HEADER ==================== -->
+  <header class="sticky top-0 z-40 exec-nav no-print">
+    <div class="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl brand-emblem-bg flex items-center justify-center shrink-0 shadow-md ring-1 ring-white/15">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l8 4v5c0 5.25-3.4 9.74-8 11-4.6-1.26-8-5.75-8-11V7l8-4z" />
+            <circle cx="12" cy="11.5" r="2.5" />
+          </svg>
+        </div>
+        <div class="min-w-0 leading-tight">
+          <div class="flex items-center gap-2">
+            <span class="text-sm font-bold font-display tracking-tight text-white truncate">GEO &amp; AEO Intelligence</span>
+            <span class="hidden sm:inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-teal-950/90 text-teal-300 border border-teal-500/40">Portfolio Demo</span>
+          </div>
+          <div class="text-[11px] font-medium text-slate-400 truncate">Multi-Loop AI Search &amp; Brand Auditor</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" onclick="openArchitectureModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-100 transition-colors">
+          <span>Architecture</span>
+        </button>
+        <button type="button" onclick="openByokModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-teal-950/80 hover:bg-teal-900/80 border border-teal-500/40 text-xs font-semibold text-teal-200 transition-colors">
+          <span>⚡ Live Mode (BYOK)</span>
+        </button>
+        <button type="button" onclick="window.print()" class="hidden md:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg brand-primary-btn text-white text-xs font-semibold transition-all">
+          <span>Print / PDF</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== STICKY SECTION NAVIGATION HOTBAR ==================== -->
+  <nav id="section-hotbar" aria-label="Audit sections" class="sticky top-16 z-30 hotbar-nav no-print">
+    <div class="max-w-6xl mx-auto px-4 sm:px-8 h-12 flex items-center justify-between gap-3">
+      <div class="hotbar-scroll flex items-center gap-1.5 overflow-x-auto py-1.5 min-w-0">
+        <button type="button" data-hotbar-target="sec-overview" onclick="jumpToSection('sec-overview')" class="hotbar-pill active inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs"><span>◎</span><span>Overview</span></button>
+        <button type="button" data-hotbar-target="sec-comparison" onclick="jumpToSection('sec-comparison')" class="hotbar-pill inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs"><span>⇄</span><span>Before / After</span></button>
+        <button type="button" data-hotbar-target="sec-brand" onclick="jumpToSection('sec-brand')" class="hotbar-pill inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs"><span>◈</span><span>Brand Intel</span></button>
+        <button type="button" data-hotbar-target="sec-engines" onclick="jumpToSection('sec-engines')" class="hotbar-pill inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs"><span>✦</span><span>8 AI Engines</span></button>
+        <button type="button" data-hotbar-target="sec-streams" onclick="jumpToSection('sec-streams')" class="hotbar-pill inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs"><span>☰</span><span>10 Streams</span></button>
+        <button type="button" data-hotbar-target="sec-roadmap" onclick="jumpToSection('sec-roadmap')" class="hotbar-pill inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs"><span>✓</span><span>Roadmap</span></button>
+        <button type="button" data-hotbar-target="sec-tech" onclick="jumpToSection('sec-tech')" class="hotbar-pill inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs"><span>⚙</span><span>Tech Audit</span></button>
+        <button type="button" data-hotbar-target="sec-assets" onclick="jumpToSection('sec-assets')" class="hotbar-pill inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs"><span>{ }</span><span>Assets</span></button>
+      </div>
+      <button type="button" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })" class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-[11px] font-semibold text-slate-200 transition-colors">
+        <span>↑</span><span>Top</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-5 sm:px-8 pt-8 pb-20 space-y-8">
+
+    <!-- ==================== PORTFOLIO CASE STUDY SWITCHER ==================== -->
+    <section class="bento-card-lg overflow-hidden no-print">
+      <div class="h-1 w-full bg-gradient-to-r from-blue-500 via-teal-400 to-blue-600"></div>
+      <div class="p-6 sm:p-8 space-y-6">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="space-y-1.5 max-w-2xl">
+            <div class="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-teal-300">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <span>Interactive Portfolio Demo • $0 Static Hosting • Pre-Verified Case Studies</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold font-display tracking-[-0.025em] text-slate-50 leading-tight">
+              Explore how AI assistants <span class="brand-accent-text">discover, cite, and rank brands.</span>
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              This interactive showcase loads 3 pre-captured multi-loop GEO &amp; AEO audits instantly with zero API cost. Switch between verticals below—or click <strong class="text-teal-300">Live Mode (BYOK)</strong> in the header to run a custom live sweep using your own Gemini key.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <input type="file" id="import-json-input" accept=".json,application/json" class="hidden" onchange="importCustomSnapshotJson(event)" />
+            <button type="button" onclick="document.getElementById('import-json-input').click()" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-sky-300 transition-colors">Load Custom .json</button>
+            <button type="button" onclick="openArchitectureModal()" class="px-3.5 py-2 rounded-lg bg-blue-950/80 hover:bg-blue-900/80 border border-blue-500/40 text-xs font-semibold text-sky-200 transition-colors">How It Works</button>
+          </div>
+        </div>
+
+        <!-- 3 Pre-Baked Case Study Cards -->
+        <div id="case-study-switcher" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== RESULTS DASHBOARD ==================== -->
+    <div id="results-dashboard" class="space-y-8 fade-in">
+
+      <!-- Report Header -->
+      <div id="sec-overview" class="audit-anchor bento-card p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-l-4 border-l-blue-500">
+        <div class="min-w-0 space-y-1">
+          <div class="flex flex-wrap items-center gap-2 text-xs font-medium text-slate-400">
+            <span id="res-qualification-pill" class="px-2.5 py-0.5 rounded-md bg-emerald-950/80 text-emerald-300 border border-emerald-500/35 font-bold">—</span>
+            <span>•</span>
+            <span id="res-vertical-pill" class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-200 border border-slate-700 font-semibold">—</span>
+            <span>•</span>
+            <span id="res-timestamp">—</span>
+          </div>
+          <h2 id="res-company-title" class="text-2xl sm:text-3xl font-extrabold font-display tracking-[-0.025em] text-slate-50 truncate">—</h2>
+          <a id="res-target-link" href="#" target="_blank" rel="noopener noreferrer" class="inline-block text-xs sm:text-sm font-mono text-sky-400 hover:underline break-all">—</a>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0 no-print">
+          <button type="button" onclick="exportActiveJson()" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition-colors">Export .json</button>
+          <button type="button" onclick="copyFullMarkdownReport()" class="px-3.5 py-2 rounded-lg brand-primary-btn text-xs font-semibold text-white transition-all">Copy Markdown</button>
+          <button type="button" onclick="window.print()" class="px-3.5 py-2 rounded-lg bg-teal-950/80 hover:bg-teal-900/80 border border-teal-500/40 text-xs font-semibold text-teal-200 transition-colors">Print / Save PDF</button>
+        </div>
+      </div>
+
+      <!-- Bento KPI Row (5 Metrics) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <div onclick="openMetricInfo('aiVisibility')" role="button" tabindex="0" class="bento-card spotlight-hero-kpi kpi-clickable p-5 flex items-center gap-3.5 sm:col-span-2 lg:col-span-1">
+          <span class="kpi-info-dot no-print" aria-hidden="true">i</span>
+          <div class="relative w-14 h-14 shrink-0">
+            <svg viewBox="0 0 36 36" class="w-14 h-14 -rotate-90">
+              <circle cx="18" cy="18" r="15.5" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="3.2" />
+              <circle id="kpi-score-ring" cx="18" cy="18" r="15.5" fill="none" stroke="#38BDF8" stroke-width="3.2" stroke-dasharray="97.4" stroke-dashoffset="97.4" stroke-linecap="round" style="transition: stroke-dashoffset 0.8s cubic-bezier(0.16, 1, 0.3, 1);" />
+            </svg>
+            <span id="kpi-score-val" class="absolute inset-0 flex items-center justify-center text-base font-extrabold font-mono tracking-tight text-white">0</span>
+          </div>
+          <div class="min-w-0 pr-4">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-sky-300">AI Visibility</div>
+            <div id="kpi-score-label" class="text-sm font-extrabold text-white mt-0.5 truncate">—</div>
+            <div id="kpi-delta-score" class="text-[11px] font-semibold text-emerald-300">10-pillar avg</div>
+          </div>
+        </div>
+
+        <div onclick="openMetricInfo('dataConfidence')" role="button" tabindex="0" class="bento-card kpi-clickable p-5 flex flex-col justify-center min-w-0">
+          <span class="kpi-info-dot no-print" aria-hidden="true">i</span>
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 pr-6">Data Confidence</div>
+          <div id="kpi-confidence-val" class="text-xl xl:text-2xl font-extrabold font-mono tracking-tight text-sky-400 mt-1 leading-tight">0%</div>
+          <div id="kpi-confidence-sub" class="text-[11px] text-slate-400 mt-1 truncate">3-loop repeatability</div>
+        </div>
+
+        <div onclick="openMetricInfo('liveSources')" role="button" tabindex="0" class="bento-card kpi-clickable p-5 flex flex-col justify-center min-w-0">
+          <span class="kpi-info-dot no-print" aria-hidden="true">i</span>
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 pr-6">Live Sources</div>
+          <div id="kpi-sources-val" class="text-xl xl:text-2xl font-extrabold font-mono tracking-tight text-teal-400 mt-1 leading-tight">0</div>
+          <div id="kpi-sources-sub" class="text-[11px] text-slate-400 mt-1 truncate">Verified across loops</div>
+        </div>
+
+        <div onclick="openMetricInfo('officialSiteCited')" role="button" tabindex="0" class="bento-card kpi-clickable p-5 flex flex-col justify-center min-w-0">
+          <span class="kpi-info-dot no-print" aria-hidden="true">i</span>
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 pr-6">Official Site Cited</div>
+          <div id="kpi-citations-val" class="text-xl xl:text-2xl font-extrabold font-mono tracking-tight text-slate-100 mt-1 leading-tight">0 / 10</div>
+          <div class="text-[11px] text-slate-400 mt-1 truncate">Streams citing domain</div>
+        </div>
+
+        <div onclick="openMetricInfo('categoryDiscovery')" role="button" tabindex="0" class="bento-card kpi-clickable p-5 flex flex-col justify-center min-w-0">
+          <span class="kpi-info-dot no-print" aria-hidden="true">i</span>
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 pr-6">Category Discovery</div>
+          <div id="kpi-discovery-val" class="text-xl xl:text-2xl font-extrabold tracking-tight text-slate-100 mt-1 leading-tight">—</div>
+          <div id="kpi-discovery-sub" class="text-[11px] text-slate-400 mt-1 truncate">Confirmed across loops</div>
+        </div>
+      </div>
+
+      <!-- ==================== BEFORE VS. AFTER & HISTORICAL TREND ==================== -->
+      <section id="sec-comparison" class="audit-anchor bento-card p-6 sm:p-8 space-y-6 border-t-[3px] border-t-emerald-500">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-700/70">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Before vs. After Impact Tracker</span>
+              <span id="compare-status-pill" class="text-[10px] font-bold px-2.5 py-0.5 rounded-md bg-emerald-950/80 text-emerald-300 border border-emerald-500/35">—</span>
+            </div>
+            <h3 class="text-xl font-bold tracking-tight text-slate-50 mt-0.5">Baseline Comparison &amp; Historical Trend</h3>
+            <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Demonstrates how GEO/AEO optimizations lift visibility across 10 pillars and 8 assistants over time.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 no-print" role="tablist">
+            <button type="button" data-trend-metric="overallScore" onclick="setTrendMetric('overallScore')" class="seg-tab active px-3 py-1 rounded-lg text-[11px]">AI Visibility</button>
+            <button type="button" data-trend-metric="domainCitedStreamCount" onclick="setTrendMetric('domainCitedStreamCount')" class="seg-tab px-3 py-1 rounded-lg text-[11px]">Site Citations</button>
+            <button type="button" data-trend-metric="confidenceScore" onclick="setTrendMetric('confidenceScore')" class="seg-tab px-3 py-1 rounded-lg text-[11px]">Confidence %</button>
+          </div>
+        </div>
+
+        <div id="trend-chart-container" class="rounded-xl bg-[#0B1324] border border-slate-700/80 p-4 sm:p-5"></div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-7 rounded-xl bg-[#0B1324] border border-slate-700/80 p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-800">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-300">10-Pillar Score Shifts (Baseline → Current)</div>
+              <span id="compare-baseline-date" class="text-[10px] font-mono text-slate-400">—</span>
+            </div>
+            <div id="compare-pillars-list" class="space-y-2.5"></div>
+          </div>
+          <div class="lg:col-span-5 rounded-xl bg-[#0B1324] border border-slate-700/80 p-5 space-y-3">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-300 pb-2 border-b border-slate-800">8-Assistant Visibility Shifts</div>
+            <div id="compare-engines-list" class="space-y-2"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Executive Diagnosis + 10-Pillar Signal Strength -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-7 bento-card spotlight-diagnosis p-7 sm:p-8 flex flex-col justify-between border-l-4 border-l-blue-500">
+          <div>
+            <div class="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-sky-300 bg-blue-950/70 border border-blue-500/35 px-3 py-1 rounded-md mb-3">
+              <span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>
+              <span>Evidence-Based Executive Diagnosis</span>
+            </div>
+            <p id="res-executive-summary" class="text-[15px] sm:text-base text-slate-100 leading-relaxed font-medium break-words">—</p>
+          </div>
+          <div class="mt-6 pt-5 border-t border-slate-700/70">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2.5">Multi-Loop Fact Verification (Confirmed Across Passes)</div>
+            <div id="res-fact-checks-list" class="flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 bento-card p-7 sm:p-8">
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-400">10-Pillar AI Signal Strength</div>
+            <button type="button" onclick="openMetricInfo('pillarSignals')" class="no-print text-[11px] font-semibold text-sky-400 hover:underline">What is this?</button>
+          </div>
+          <div id="pillar-bars-list" class="space-y-3"></div>
+        </div>
+      </div>
+
+      <!-- AI Brand Perception & Positioning Snapshot -->
+      <section id="sec-brand" class="audit-anchor bento-card p-6 sm:p-8 space-y-5 border-t-[3px] border-t-teal-500">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-700/70">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-teal-400">Client Brand Intelligence</span>
+            <h3 class="text-xl font-bold tracking-tight text-slate-50 mt-0.5">How AI Perceives &amp; Positions This Brand</h3>
+          </div>
+          <span id="brand-sentiment-badge" class="self-start sm:self-center text-xs font-bold px-3.5 py-1.5 rounded-lg bg-emerald-950/70 text-emerald-300 border border-emerald-500/35">—</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-5 rounded-xl bg-[#0B1324] border border-slate-700/80 p-5 space-y-3.5">
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-teal-400">Perceived Brand Archetype</div>
+              <div id="brand-archetype-val" class="text-lg font-extrabold tracking-tight text-slate-50 mt-0.5">—</div>
+            </div>
+            <div class="rounded-lg bg-[#132035] border border-slate-700/80 p-3.5">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-sky-400">What AI Repeats About the Brand</div>
+              <p id="brand-positioning-val" class="text-xs sm:text-sm text-slate-100 font-medium leading-relaxed mt-1">—</p>
+            </div>
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Sentiment &amp; Trust Driver</div>
+              <p id="brand-sentiment-reason" class="text-xs text-slate-300 leading-relaxed mt-0.5">—</p>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="rounded-xl bg-emerald-950/35 border border-emerald-500/25 p-4 space-y-2.5">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Strongest Traits</div>
+              <div id="brand-traits-list" class="flex flex-wrap gap-1.5"></div>
+            </div>
+            <div class="rounded-xl bg-red-950/35 border border-red-500/25 p-4 space-y-2.5">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-rose-400">Friction / Risks</div>
+              <div id="brand-friction-list" class="flex flex-wrap gap-1.5"></div>
+            </div>
+            <div class="rounded-xl bg-blue-950/35 border border-blue-500/25 p-4 space-y-2.5">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-sky-400">Head-to-Head Peers</div>
+              <div id="brand-peers-list" class="flex flex-wrap gap-1.5"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Multi-Loop Audit Trail -->
+        <div class="pt-4 border-t border-slate-700/70 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h4 class="text-sm font-bold text-slate-100">Multi-Loop Repeatability Log (Solving AI Non-Determinism)</h4>
+            <span id="loop-audit-badge" class="text-xs font-bold px-3 py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-100">—</span>
+          </div>
+          <div id="loop-log-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+        </div>
+      </section>
+
+      <!-- 8-Engine AI Visibility Matrix -->
+      <section id="sec-engines" class="audit-anchor space-y-5">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 px-1">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-sky-400">Cross-Assistant Intelligence</span>
+            <h3 class="text-2xl font-bold tracking-tight text-slate-50 mt-0.5">How 8 Major AI Assistants See This Brand — &amp; Why</h3>
+            <p class="text-xs sm:text-sm text-slate-400 mt-1">Simulated AI answer preview, weighted pillar drivers, crawler signal, and a targeted 3-step action plan per assistant.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 no-print">
+            <div class="inline-flex items-center gap-1 p-1 rounded-xl bg-[#0B1324] border border-slate-700/80" role="tablist">
+              <button type="button" data-engine-filter="all" onclick="setEngineFilter('all')" class="seg-tab active px-3 py-1 rounded-lg text-xs">All 8</button>
+              <button type="button" data-engine-filter="high" onclick="setEngineFilter('high')" class="seg-tab px-3 py-1 rounded-lg text-xs">High</button>
+              <button type="button" data-engine-filter="moderate" onclick="setEngineFilter('moderate')" class="seg-tab px-3 py-1 rounded-lg text-xs">Moderate</button>
+              <button type="button" data-engine-filter="low" onclick="setEngineFilter('low')" class="seg-tab px-3 py-1 rounded-lg text-xs">Low</button>
+            </div>
+            <button type="button" id="btn-toggle-engine-details" onclick="toggleAllEngineDetails()" class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition-colors">Expand All Details</button>
+          </div>
+        </div>
+        <div id="ai-engine-matrix" class="grid grid-cols-1 lg:grid-cols-2 gap-5"></div>
+      </section>
+
+      <!-- 10-Stream Source Evidence Inspector -->
+      <section id="sec-streams" class="audit-anchor bento-card p-6 sm:p-8 space-y-6">
+        <div class="flex flex-col gap-4 pb-5 border-b border-slate-700/70">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-sky-400">Grounded Intelligence Framework</span>
+            <h3 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-50 mt-0.5">10-Stream Source Inspector</h3>
+          </div>
+          <div class="inline-flex flex-wrap gap-1.5 p-1.5 rounded-xl bg-[#0B1324] border border-slate-700/80 no-print" role="tablist">
+            <button type="button" data-stream-tab="brand" onclick="switchStreamTab('brand')" class="seg-tab active px-3 py-1.5 rounded-lg text-xs">1. Brand &amp; Site</button>
+            <button type="button" data-stream-tab="category" onclick="switchStreamTab('category')" class="seg-tab px-3 py-1.5 rounded-lg text-xs">2. Category</button>
+            <button type="button" data-stream-tab="reviews" onclick="switchStreamTab('reviews')" class="seg-tab px-3 py-1.5 rounded-lg text-xs">3. Reviews &amp; Maps</button>
+            <button type="button" data-stream-tab="community" onclick="switchStreamTab('community')" class="seg-tab px-3 py-1.5 rounded-lg text-xs">4. Reddit &amp; X</button>
+            <button type="button" data-stream-tab="listicles" onclick="switchStreamTab('listicles')" class="seg-tab px-3 py-1.5 rounded-lg text-xs">5. Listicles</button>
+            <button type="button" data-stream-tab="social" onclick="switchStreamTab('social')" class="seg-tab px-3 py-1.5 rounded-lg text-xs">6. Meta &amp; LinkedIn</button>
+            <button type="button" data-stream-tab="pricingfaq" onclick="switchStreamTab('pricingfaq')" class="seg-tab px-3 py-1.5 rounded-lg text-xs">7. Pricing &amp; FAQ</button>
+            <button type="button" data-stream-tab="comparisons" onclick="switchStreamTab('comparisons')" class="seg-tab px-3 py-1.5 rounded-lg text-xs">8. vs. Competitors</button>
+            <button type="button" data-stream-tab="multimedia" onclick="switchStreamTab('multimedia')" class="seg-tab px-3 py-1.5 rounded-lg text-xs">9. Video &amp; Podcasts</button>
+            <button type="button" data-stream-tab="brandtrust" onclick="switchStreamTab('brandtrust')" class="seg-tab px-3 py-1.5 rounded-lg text-xs">10. Brand Trust &amp; PR</button>
+          </div>
+        </div>
+        <div id="stream-inspector-body" class="no-print"></div>
+        <div id="print-all-streams-container" class="print-only space-y-4"></div>
+      </section>
+
+      <!-- Prioritized Optimization Roadmap -->
+      <section id="sec-roadmap" class="audit-anchor bento-card p-7 sm:p-9">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 mb-6 border-b border-slate-700/70">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-sky-400">Fact-Based Optimization Plan</div>
+            <h3 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-50 mt-0.5">Prioritized GEO &amp; AEO Roadmap</h3>
+          </div>
+          <div class="flex items-center gap-2 text-[11px] font-bold">
+            <span class="px-3 py-1 rounded-md bg-red-600 text-white">Critical</span>
+            <span class="px-3 py-1 rounded-md bg-amber-950/80 text-amber-300 border border-amber-500/35">High</span>
+            <span class="px-3 py-1 rounded-md bg-blue-950/80 text-sky-300 border border-blue-500/35">Medium</span>
+          </div>
+        </div>
+        <div id="recommendations-list" class="space-y-4"></div>
+      </section>
+
+      <!-- Technical AI Readiness & Crawler Audit -->
+      <section id="sec-tech" class="audit-anchor bento-card p-6 sm:p-8 space-y-6 border-t-[3px] border-t-sky-500">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-700/70">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-sky-400">On-Page AI Readiness</span>
+            <h3 class="text-xl sm:text-2xl font-bold tracking-tight text-slate-50 mt-0.5">Technical Crawler, Schema Diff &amp; <code class="font-mono text-sky-300 text-lg">/llms.txt</code> Audit</h3>
+          </div>
+          <span id="tech-readiness-badge" class="self-start sm:self-center text-xs font-bold px-3.5 py-1.5 rounded-lg bg-blue-950/80 text-sky-300 border border-blue-500/35">—</span>
+        </div>
+
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <h4 class="text-sm font-bold text-slate-100">1. AI Crawler Access (<code class="font-mono text-xs text-sky-300">robots.txt</code>)</h4>
+              <span id="tech-robots-status" class="text-[10px] font-bold px-2.5 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700">—</span>
+            </div>
+            <div class="flex items-center gap-2 no-print">
+              <a id="tech-robots-link" href="#" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-sky-400 hover:underline">Open live robots.txt ↗</a>
+              <button type="button" onclick="toggleRobotsPasteBox()" class="text-xs font-semibold px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition-colors">Test Custom robots.txt Locally</button>
+            </div>
+          </div>
+
+          <div id="robots-paste-drawer" class="hidden no-print rounded-xl bg-[#0B1324] border border-blue-500/35 p-4 space-y-3">
+            <div class="text-xs text-slate-300">Paste any <code class="font-mono text-sky-300">robots.txt</code> file below to run an instant client-side rule check for all 6 major AI crawlers (100% local, $0 cost):</div>
+            <textarea id="robots-paste-input" rows="5" placeholder="User-agent: GPTBot&#10;Disallow: /&#10;&#10;User-agent: PerplexityBot&#10;Allow: /" class="w-full bg-[#111C2E] border border-slate-700 rounded-lg p-3 text-xs font-mono text-slate-100 placeholder-slate-500 focus:outline-none focus:border-blue-500"></textarea>
+            <div class="flex items-center justify-end gap-2">
+              <button type="button" onclick="toggleRobotsPasteBox(false)" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300">Cancel</button>
+              <button type="button" onclick="parsePastedRobotsTxt()" class="px-4 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold">Verify Rules Now</button>
+            </div>
+          </div>
+
+          <div id="tech-crawlers-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 pt-2">
+          <div class="lg:col-span-5 rounded-xl bg-[#0B1324] border border-slate-700/80 p-5 space-y-4">
+            <h4 class="text-sm font-bold text-slate-100">2. Existing vs. Recommended Schema Diff</h4>
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-400 mb-2">Detected Schema Types</div>
+              <div id="tech-schema-detected" class="flex flex-wrap gap-1.5"></div>
+            </div>
+            <div class="pt-2 border-t border-slate-800">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-rose-400 mb-2">Missing / Recommended Fields</div>
+              <div id="tech-schema-missing" class="space-y-1.5"></div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 rounded-xl bg-[#0B1324] border border-slate-700/80 p-5 flex flex-col justify-between space-y-3">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <h4 class="text-sm font-bold text-slate-100">3. <code class="font-mono text-sky-300">/llms.txt</code> Checker &amp; Generator</h4>
+                  <span id="tech-llms-status" class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-800 text-slate-200">—</span>
+                </div>
+                <p class="text-[11px] text-slate-400 mt-0.5">Ready-to-deploy markdown guide for <a id="tech-llms-link" href="#" target="_blank" rel="noopener noreferrer" class="font-mono text-sky-400 hover:underline">/llms.txt</a>.</p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0 no-print">
+                <button type="button" onclick="copyElementText('asset-llms-txt', 'llms.txt copied to clipboard!')" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition-colors">Copy</button>
+                <button type="button" onclick="downloadLlmsTxt()" class="px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-white text-xs font-semibold transition-colors">Download</button>
+              </div>
+            </div>
+            <pre id="asset-llms-txt" class="bg-[#070D1A] border border-slate-800 rounded-lg p-4 text-[11px] font-mono text-slate-200 whitespace-pre-wrap overflow-x-auto max-h-64 leading-relaxed flex-1"></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- Ready-to-Deploy Landing Page Assets -->
+      <div id="sec-assets" class="audit-anchor grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bento-card p-7 flex flex-col">
+          <div class="flex items-center justify-between gap-3 mb-3">
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-sky-400">On-Page AEO Copy</div>
+              <h3 class="text-lg font-bold tracking-tight text-slate-50">Plain-Text FAQ / Answer Block</h3>
+            </div>
+            <button type="button" onclick="copyElementText('asset-faq-block', 'FAQ block copied!')" class="no-print text-xs font-semibold px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white transition-colors">Copy</button>
+          </div>
+          <pre id="asset-faq-block" class="bg-[#0B1324] border border-slate-700/80 rounded-xl p-5 text-xs sm:text-sm text-slate-200 whitespace-pre-wrap font-sans leading-relaxed flex-1"></pre>
+        </div>
+
+        <div class="bento-card p-7 flex flex-col">
+          <div class="flex items-center justify-between gap-3 mb-3">
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-teal-400">Technical SEO</div>
+              <h3 class="text-lg font-bold tracking-tight text-slate-50">JSON-LD Structured Data</h3>
+            </div>
+            <button type="button" onclick="copyElementText('asset-schema-block', 'JSON-LD schema copied!')" class="no-print text-xs font-semibold px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white transition-colors">Copy JSON-LD</button>
+          </div>
+          <pre id="asset-schema-block" class="bg-[#070D1A] border border-slate-700/80 text-sky-100 rounded-xl p-5 text-[11px] font-mono overflow-x-auto max-h-80 leading-relaxed flex-1"></pre>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="border-t border-slate-800/90 bg-[#090F1D] py-7 mt-6">
+    <div class="max-w-6xl mx-auto px-5 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
+      <div><strong class="text-slate-200">GEO &amp; AEO Intelligence</strong> • Interactive Portfolio Showcase (Static $0 Demo Mode)</div>
+      <div>Built with HTML5, Tailwind CSS, SVG Telemetry &amp; Multi-Loop Gemini Search Grounding</div>
+    </div>
+  </footer>
+
+  <!-- ==================== METRIC EXPLAINER MODAL ==================== -->
+  <div id="metric-info-modal" onclick="if(event.target===this) closeMetricInfo()" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4 sm:p-6 no-print" role="dialog" aria-modal="true">
+    <div class="bg-[#111C2E] rounded-2xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-700/90 space-y-5 fade-in">
+      <div class="flex items-start justify-between gap-4">
+        <div class="space-y-1">
+          <span id="info-modal-kicker" class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-blue-950/80 text-sky-300 border border-blue-500/35">Metric Guide</span>
+          <h3 id="info-modal-title" class="text-xl font-bold tracking-tight text-slate-50">—</h3>
+        </div>
+        <button type="button" onclick="closeMetricInfo()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center text-sm font-bold shrink-0">✕</button>
+      </div>
+      <div class="space-y-4 text-sm leading-relaxed">
+        <div><div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">What It Means</div><p id="info-modal-meaning" class="text-slate-100">—</p></div>
+        <div><div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Why It Matters</div><p id="info-modal-why" class="text-slate-300">—</p></div>
+        <div class="rounded-xl bg-[#0B1324] border border-teal-500/30 text-slate-100 p-4"><div class="text-[11px] font-bold uppercase tracking-wider text-teal-400 mb-1">How to Read Your Score</div><p id="info-modal-howto" class="text-xs sm:text-sm text-slate-300">—</p></div>
+      </div>
+      <div class="pt-2 flex justify-end"><button type="button" onclick="closeMetricInfo()" class="px-6 py-2.5 rounded-lg brand-primary-btn text-white text-xs font-semibold">Got it</button></div>
+    </div>
+  </div>
+
+  <!-- ==================== ARCHITECTURE OVERVIEW MODAL ==================== -->
+  <div id="arch-modal" onclick="if(event.target===this) closeArchitectureModal()" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4 sm:p-6 no-print" role="dialog" aria-modal="true">
+    <div class="bg-[#111C2E] rounded-2xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border border-slate-700/90 space-y-5 fade-in max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-4">
+        <div class="space-y-1">
+          <span class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-teal-950/80 text-teal-300 border border-teal-500/35">System Design &amp; Methodology</span>
+          <h3 class="text-xl font-bold tracking-tight text-slate-50">How the GEO &amp; AEO Auditor Works</h3>
+        </div>
+        <button type="button" onclick="closeArchitectureModal()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center text-sm font-bold shrink-0">✕</button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <div class="rounded-xl bg-[#0B1324] border border-slate-700/80 p-4 space-y-1.5">
+          <div class="font-bold text-sky-400">1. 10-Stream Grounded Sweep</div>
+          <p class="text-slate-300 leading-relaxed">Queries 10 distinct brand &amp; retrieval signals: official index, non-branded discovery, reviews/maps, Reddit/X, editorial listicles, Meta/LinkedIn entities, FAQ/pricing AEO, "vs." comparisons, video/podcasts, and brand trust.</p>
+        </div>
+        <div class="rounded-xl bg-[#0B1324] border border-slate-700/80 p-4 space-y-1.5">
+          <div class="font-bold text-teal-400">2. Multi-Loop Consensus Scoring</div>
+          <p class="text-slate-300 leading-relaxed">Solves LLM answer volatility by re-running rephrased buyer queries across 2–4 independent loops, measuring citation repeatability and filtering out single-prompt noise.</p>
+        </div>
+        <div class="rounded-xl bg-[#0B1324] border border-slate-700/80 p-4 space-y-1.5">
+          <div class="font-bold text-emerald-400">3. Technical AI Readiness</div>
+          <p class="text-slate-300 leading-relaxed">Evaluates AI crawler rules (<code class="font-mono text-sky-300">GPTBot</code>, <code class="font-mono text-sky-300">PerplexityBot</code>, <code class="font-mono text-sky-300">ClaudeBot</code>, etc.), diffs Schema.org gaps, and auto-generates deployable <code class="font-mono text-sky-300">/llms.txt</code> and JSON-LD assets.</p>
+        </div>
+        <div class="rounded-xl bg-[#0B1324] border border-slate-700/80 p-4 space-y-1.5">
+          <div class="font-bold text-amber-300">4. Zero-Cost Portfolio Mode</div>
+          <p class="text-slate-300 leading-relaxed">Public reviewers explore 3 pre-captured audits instantly with zero API cost. Technical reviewers can optionally run a live scan in-browser via Bring Your Own Key (BYOK).</p>
+        </div>
+      </div>
+      <div class="pt-2 flex justify-end"><button type="button" onclick="closeArchitectureModal()" class="px-6 py-2.5 rounded-lg brand-primary-btn text-white text-xs font-semibold">Close</button></div>
+    </div>
+  </div>
+
+  <!-- ==================== OPTIONAL BYOK LIVE MODE MODAL ==================== -->
+  <div id="byok-modal" onclick="if(event.target===this) closeByokModal()" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4 sm:p-6 no-print" role="dialog" aria-modal="true">
+    <div class="bg-[#111C2E] rounded-2xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-700/90 space-y-5 fade-in">
+      <div class="flex items-start justify-between gap-4">
+        <div class="space-y-1">
+          <span class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-teal-950/80 text-teal-300 border border-teal-500/35">Optional Technical Reviewer Mode</span>
+          <h3 class="text-xl font-bold tracking-tight text-slate-50">Run a Live Scan (Bring Your Own Key)</h3>
+        </div>
+        <button type="button" onclick="closeByokModal()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center text-sm font-bold shrink-0">✕</button>
+      </div>
+      <p class="text-xs text-slate-300 leading-relaxed">
+        This portfolio site runs statically at $0 cost. If you're a technical reviewer and want to test a live Google Search–grounded scan on your own company, paste a Gemini API key below. Your key stays strictly in your browser's memory and is never sent to any third-party server.
+      </p>
+      <form id="byok-form" onsubmit="runLiveByokQuickAudit(event)" class="space-y-3.5">
+        <div>
+          <label for="byok-key" class="block text-xs font-bold text-slate-200 mb-1">Gemini API Key <span class="text-rose-400">*</span></label>
+          <input type="password" id="byok-key" required placeholder="AIza..." class="w-full bg-[#0B1324] border border-slate-700 rounded-lg px-3.5 py-2.5 text-xs font-mono text-slate-100 focus:outline-none focus:border-blue-500" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="byok-company" class="block text-xs font-bold text-slate-200 mb-1">Company Name <span class="text-rose-400">*</span></label>
+            <input type="text" id="byok-company" required placeholder="e.g., Stripe" class="w-full bg-[#0B1324] border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-blue-500" />
+          </div>
+          <div>
+            <label for="byok-url" class="block text-xs font-bold text-slate-200 mb-1">Landing Page URL <span class="text-rose-400">*</span></label>
+            <input type="url" id="byok-url" required placeholder="https://stripe.com/payments" class="w-full bg-[#0B1324] border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-blue-500" />
+          </div>
+        </div>
+        <div>
+          <label for="byok-service" class="block text-xs font-bold text-slate-200 mb-1">Primary Service / Category <span class="text-rose-400">*</span></label>
+          <input type="text" id="byok-service" required placeholder="e.g., online payment processing API" class="w-full bg-[#0B1324] border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-blue-500" />
+        </div>
+        <div id="byok-status" class="hidden text-xs font-semibold text-sky-300 bg-blue-950/60 border border-blue-500/35 rounded-lg px-3.5 py-2.5"></div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="closeByokModal()" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300">Cancel</button>
+          <button type="submit" id="byok-submit-btn" class="px-5 py-2 rounded-lg brand-primary-btn text-white text-xs font-semibold">Run Live Grounded Scan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast-wrap" aria-live="polite"></div>
+
+  <script>
+    // =========================================================================
+    // PRE-LOADED PORTFOLIO CASE STUDIES ($0 STATIC DATA — 3 VERTICALS)
+    // =========================================================================
+    const PORTFOLIO_CASE_STUDIES = {
+      notion: {
+        id: "demo_notion_v3",
+        vertical: "B2B SaaS • Global",
+        tagline: "Strong category authority (+16 pts after AEO FAQ & comparison push)",
+        timestamp: "Nov 18, 2026 • 10:15 AM",
+        company: "Notion",
+        targetUrl: "https://www.notion.com/product",
+        targetDomain: "notion.com",
+        service: "connected workspace and team wiki software",
+        location: "",
+        buyerPrompt: "Best all-in-one team wiki and project management software",
+        overallScore: 84,
+        scoreLabel: "Strong",
+        confidenceScore: 94,
+        totalLoops: 3,
+        qualificationLabel: "Qualified · 3 Loops Verified",
+        totalUniqueSources: 47,
+        confirmedMultiLoopUrls: 14,
+        domainCitedStreamCount: 8,
+        companyMentionedInCategory: true,
+        categoryVisibilityTier: "Confirmed in 3/3 loops",
+        executiveSummary: "Notion achieved an 84/100 AI Visibility Score with 94% multi-loop repeatability across 47 live sources. Its official domain (notion.com) was directly cited in 8/10 streams, dominating ChatGPT, Perplexity, and Gemini for non-branded 'team wiki' and 'all-in-one workspace' prompts. The primary remaining gap is structured plain-text pricing clarity for enterprise add-ons and deeper presence in Apple Intelligence local/app queries.",
+        factChecks: [
+          { fact: "Free plan available", passes: 3, totalLoops: 3, found: true },
+          { fact: "Notion AI add-on", passes: 3, totalLoops: 3, found: true },
+          { fact: "SOC 2 Type II certified", passes: 3, totalLoops: 3, found: true },
+          { fact: "Offline mode details", passes: 1, totalLoops: 3, found: false }
+        ],
+        brandPerception: {
+          archetype: "Category-Defining Flexible Workspace",
+          sentiment: "Strongly Positive",
+          aiPositioningStatement: "Notion is widely positioned as the default all-in-one connected workspace combining team wikis, docs, databases, and Notion AI for startups and cross-functional teams.",
+          sentimentReason: "Driven by massive Reddit/YouTube template ecosystems, high G2 ratings (4.7/5), and consistent editorial inclusion in 'Best Productivity Tools' roundups.",
+          brandTraits: ["Highly customizable", "Strong template ecosystem", "Clean UX", "Integrated AI", "Startup favorite"],
+          frictionSignals: ["Learning curve for large teams", "Perceived complexity vs. Linear", "Offline reliability questions"],
+          comparisonPeers: ["Confluence", "Coda", "ClickUp", "Linear", "Obsidian"]
+        },
+        loopLogs: [
+          { title: "Loop 1 • 10-Stream Full Sweep", categoryVisible: true, domainCited: true, sourcesFound: 34, note: "Notion surfaced #1 in non-branded discovery with 8/10 streams citing notion.com directly." },
+          { title: "Loop 2 • Independent Rephrase", categoryVisible: true, domainCited: true, sourcesFound: 11, note: "Confirmed: Rephrased 'connected docs and project wiki' prompt cited Notion alongside Confluence & Coda." },
+          { title: "Loop 3 • Independent Rephrase", categoryVisible: true, domainCited: true, sourcesFound: 9, note: "Confirmed: 100% category consistency across all 3 passes; 14 URLs repeated across loops." }
+        ],
+        streams: [
+          { key: "brand", label: "1. Brand & Site Index", score: 94, domainCited: true, query: "Notion notion.com official workspace product", summary: "notion.com/product and pricing documentation are cleanly indexed with strong sitelinks and product feature summaries.", sources: [{ title: "Notion — Your connected workspace for wiki, docs & projects", uri: "https://www.notion.com/product" }, { title: "Notion Pricing & Plans", uri: "https://www.notion.com/pricing" }] },
+          { key: "category", label: "2. Category Discovery", score: 91, domainCited: true, query: "Best all-in-one team wiki and project management software", summary: "Notion appears in the top 2 recommendations across all 3 independent non-branded buyer loops.", sources: [{ title: "Best Team Wiki & Knowledge Base Tools", uri: "https://www.g2.com/categories/knowledge-base" }, { title: "Notion Workspace Overview", uri: "https://www.notion.com/product/wikis" }] },
+          { key: "reviews", label: "3. Reviews & Maps", score: 88, domainCited: false, query: "Notion reviews G2 Capterra TrustRadius", summary: "Strong 4.7/5 consensus on G2 (5,500+ reviews) and Capterra; frequently praised for flexibility.", sources: [{ title: "Notion Reviews on G2", uri: "https://www.g2.com/products/notion/reviews" }, { title: "Notion Reviews on Capterra", uri: "https://www.capterra.com/p/186596/Notion/" }] },
+          { key: "community", label: "4. Reddit & X Buzz", score: 86, domainCited: true, query: "Notion site:reddit.com OR site:x.com", summary: "Active r/Notion community (350k+ members) provides constant fresh Q&A threads heavily cited by Perplexity and Grok.", sources: [{ title: "r/Notion Community Hub", uri: "https://www.reddit.com/r/Notion/" }] },
+          { key: "listicles", label: "5. Listicles & Press", score: 90, domainCited: true, query: "best team wiki software listicle comparison", summary: "Featured as Editor's Choice or top-3 pick in PCMag, Forbes Advisor, and Zapier roundups.", sources: [{ title: "Zapier: Best Team Wiki Apps", uri: "https://zapier.com/blog/best-knowledge-base-software/" }] },
+          { key: "social", label: "6. Meta & LinkedIn", score: 82, domainCited: true, query: "Notion site:linkedin.com OR site:instagram.com", summary: "Verified LinkedIn company page and consistent brand entity descriptors across social bios.", sources: [{ title: "Notion on LinkedIn", uri: "https://www.linkedin.com/company/notionhq/" }] },
+          { key: "pricingfaq", label: "7. Pricing & FAQ AEO", score: 74, domainCited: true, query: "Notion pricing FAQ Notion AI cost enterprise", summary: "Core tiers are clear, though AI add-on bundling and offline capabilities generate occasional outdated snippets.", sources: [{ title: "Notion Help Center — Billing & Plans", uri: "https://www.notion.com/help/category/plans-billing-and-payment" }] },
+          { key: "comparisons", label: "8. vs. Comparisons", score: 85, domainCited: true, query: "Notion vs Confluence OR Notion vs Coda", summary: "Official comparison pages rank well alongside third-party head-to-head reviews against Confluence and ClickUp.", sources: [{ title: "Notion vs. Confluence", uri: "https://www.notion.com/compare-against/confluence" }] },
+          { key: "multimedia", label: "9. Video & Podcasts", score: 88, domainCited: false, query: "Notion review tutorial site:youtube.com", summary: "Massive YouTube creator ecosystem (Thomas Frank, Ali Abdaal, official Notion channel) fuels Gemini multimodal recall.", sources: [{ title: "Notion Official YouTube", uri: "https://www.youtube.com/@Notion" }] },
+          { key: "brandtrust", label: "10. Brand Trust & PR", score: 62, domainCited: true, query: "Notion security SOC 2 news awards", summary: "SOC 2 and GDPR trust center is live, though enterprise governance press lags slightly behind Atlassian.", sources: [{ title: "Notion Security & Compliance", uri: "https://www.notion.com/security" }] }
+        ],
+        aiEngines: [
+          { engine: "Google Gemini & AI Overviews", visibility: "High", readinessScore: 91, citationLikelihood: "Direct Link Likely", simulatedAnswer: "\"Notion (notion.com) is a top-recommended connected workspace for team wikis, docs, and project tracking, backed by extensive YouTube tutorials and a free starter tier.\"", whatItSees: "Strong domain indexing, official comparison pages, and dense YouTube creator validation.", whyOrWhyNot: "Gemini weights structured product docs, high-authority reviews, and multimodal YouTube proof.", topFix: "Add concise FAQPage JSON-LD for Notion AI pricing & offline mode.", strengths: ["8/10 streams cite notion.com", "Dominant YouTube & G2 proof"], blindSpots: ["Enterprise governance FAQs are nested in help docs"], actionPlan: ["Publish plain-text Enterprise Security FAQ on /product.", "Deploy FAQPage + SoftwareApplication JSON-LD.", "Add /llms.txt mapping core docs & pricing URLs."] },
+          { engine: "ChatGPT (OpenAI Search)", visibility: "High", readinessScore: 88, citationLikelihood: "Direct Link Likely", simulatedAnswer: "\"For an all-in-one team wiki and workspace, Notion stands out for flexibility, templates, and built-in Notion AI, competing closely with Confluence and Coda.\"", whatItSees: "Editorial listicles (90/100), official comparison tables, and clear tier structure.", whyOrWhyNot: "OpenAI Search favors authoritative 'Best Of' lists paired with direct pricing clarity.", topFix: "Clarify Notion AI add-on seat pricing in plain HTML tables.", strengths: ["Top-2 in editorial roundups", "Strong head-to-head vs. Confluence pages"], blindSpots: ["Occasional confusion over legacy vs. current AI pricing"], actionPlan: ["Add a plain-text 'Last Updated' pricing summary table.", "Keep OAI-SearchBot explicitly allowed in robots.txt.", "Expand 'Notion vs. ClickUp' structured comparison."] },
+          { engine: "Perplexity", visibility: "High", readinessScore: 89, citationLikelihood: "Direct Link Likely", simulatedAnswer: "\"Notion is widely cited across r/Notion and G2 as the leading flexible wiki for startups, though teams needing strict sprints often pair it with Linear.\"", whatItSees: "High Reddit signal (86/100) + direct help center docs.", whyOrWhyNot: "Perplexity heavily blends official documentation with real user discussions on Reddit.", topFix: "Publish concise, stat-backed benchmark cards on /product.", strengths: ["Massive r/Notion community citation loop", "Clean help center URLs"], blindSpots: ["Offline-mode criticisms surface frequently in Reddit threads"], actionPlan: ["Publish an official, dated Offline Mode roadmap FAQ.", "Add /llms.txt to guide PerplexityBot to canonical specs.", "Include measurable customer ROI stats in plain text."] },
+          { engine: "Claude", visibility: "High", readinessScore: 82, citationLikelihood: "Direct Link Likely", simulatedAnswer: "\"Notion offers a unified document and database workspace well-suited for cross-functional wikis, with SOC 2 Type II compliance and flexible permissions.\"", whatItSees: "Clear product copy, neutral comparisons, and security documentation.", whyOrWhyNot: "Claude rewards calm, structured, non-promotional technical documentation.", topFix: "Create a single-page plain-English architecture & security summary.", strengths: ["Strong security & compliance docs", "Clear category positioning"], blindSpots: ["Marketing pages rely heavily on interactive UI demos"], actionPlan: ["Add a scannable plain-text feature matrix below the hero.", "Verify ClaudeBot access in robots.txt.", "Cross-link security whitepaper from /product."] },
+          { engine: "Grok (xAI)", visibility: "High", readinessScore: 80, citationLikelihood: "Brand Mention Only", simulatedAnswer: "\"Notion stays top-of-mind on X for startup wikis and creator templates, with frequent threads comparing Notion vs. Linear and Obsidian.\"", whatItSees: "Strong real-time X creator threads and product launch chatter.", whyOrWhyNot: "Grok leans heavily on real-time X posts and tech-founder discussions.", topFix: "Pin concise feature release threads with direct notion.com/product links.", strengths: ["High organic X share-of-voice", "Active founder/creator ecosystem"], blindSpots: ["Competitor comparison threads often omit direct links"], actionPlan: ["Publish concise release recap threads on X.", "Respond to high-engagement 'Notion vs.' questions with docs links.", "Keep OpenGraph metadata crisp for X cards."] },
+          { engine: "Microsoft Copilot (Bing AI)", visibility: "Moderate", readinessScore: 73, citationLikelihood: "Brand Mention Only", simulatedAnswer: "\"Notion is a popular collaborative workspace and wiki alternative to Microsoft Loop and Confluence, with strong adoption among mid-sized teams.\"", whatItSees: "Verified LinkedIn entity (82/100) and Bing-indexed product pages.", whyOrWhyNot: "Copilot cross-references Bing Webmaster data, LinkedIn, and competes directly with Microsoft Loop.", topFix: "Add explicit 'Notion vs. Microsoft Loop' comparison markup.", strengths: ["Verified LinkedIn company graph", "Strong Bing indexation"], blindSpots: ["Less enterprise IT comparison content in Bing index"], actionPlan: ["Publish a factual Notion vs. Microsoft Loop comparison.", "Verify Organization sameAs schema linking LinkedIn & Wikipedia.", "Submit updated sitemap to Bing Webmaster Tools."] },
+          { engine: "Meta AI (FB/IG/WhatsApp)", visibility: "Moderate", readinessScore: 68, citationLikelihood: "Brand Mention Only", simulatedAnswer: "\"Notion is a workspace app for notes, wikis, and task tracking used by students, creators, and teams.\"", whatItSees: "Public Instagram/Facebook bios and creator reels.", whyOrWhyNot: "Meta AI relies on public social bios and broad consumer awareness.", topFix: "Align IG/FB bio descriptors with 'Connected Workspace & Team Wiki'.", strengths: ["Strong creator/student brand recognition"], blindSpots: ["B2B enterprise positioning is weaker on Meta surfaces"], actionPlan: ["Standardize social bios with canonical URL and category phrase.", "Publish short B2B workflow reels with captioned takeaways.", "Ensure public OG tags render cleanly on Meta crawlers."] },
+          { engine: "Apple Intelligence & Siri", visibility: "Moderate", readinessScore: 64, citationLikelihood: "Brand Mention Only", simulatedAnswer: "\"Notion is an all-in-one notes and workspace app available on iOS, iPadOS, and macOS.\"", whatItSees: "App Store listing and Wikipedia entity.", whyOrWhyNot: "Apple Intelligence prioritizes App Store metadata, Wikipedia, and concise entity summaries.", topFix: "Sync App Store subtitle & FAQ copy with web entity messaging.", strengths: ["High App Store rating & brand entity"], blindSpots: ["Web landing page lacks concise Siri-friendly Q&A snippets"], actionPlan: ["Verify Applebot-Extended is allowed.", "Tighten App Store description to mirror /product positioning.", "Add concise 40-word answer blocks for top buyer questions."] }
+        ],
+        recommendations: [
+          { priority: "High", category: "Technical AEO", title: "Publish /llms.txt & Enterprise Pricing Answer Block", evidence: "Pricing & FAQ AEO scored 74/100; AI add-on pricing and offline mode returned inconsistent snippets in 2/3 loops.", action: "Deploy /llms.txt pointing AI crawlers to /product, /pricing, and /security, and add a dated plain-text FAQ table.", expectedImpact: "Eliminates outdated pricing hallucinations across ChatGPT, Perplexity, and Gemini.", enginesHelped: ["ChatGPT", "Perplexity", "Google Gemini"] },
+          { priority: "High", category: "Entity & Schema", title: "Add FAQPage + SoftwareApplication JSON-LD to /product", evidence: "Detected WebPage/Organization schema, but missing structured FAQPage and explicit Offer/Pricing fields.", action: "Embed the generated JSON-LD block in <head> on notion.com/product with verified sameAs links.", expectedImpact: "Boosts direct citation rate in Gemini AI Overviews and Microsoft Copilot.", enginesHelped: ["Google Gemini", "Microsoft Copilot"] },
+          { priority: "Medium", category: "Brand Trust", title: "Surface Enterprise Governance Proof on Core Landing Page", evidence: "Brand Trust & PR (62/100) is the lowest of the 10 pillars compared to product discovery (91/100).", action: "Add a scannable 'Security, SOC 2 Type II & Enterprise Scale' summary block directly on /product.", expectedImpact: "Improves enterprise buyer recommendations in Claude and Copilot.", enginesHelped: ["Claude", "Microsoft Copilot"] }
+        ],
+        technicalAudit: {
+          robotsTxtUrl: "https://www.notion.com/robots.txt",
+          robotsTxtStatus: "Publicly Accessible (AI Crawlers Allowed)",
+          crawlers: [
+            { bot: "GPTBot", owner: "OpenAI (Training)", status: "Allowed", impact: "Included in ChatGPT training corpus." },
+            { bot: "OAI-SearchBot", owner: "OpenAI (Live Search)", status: "Allowed", impact: "Enables live citations inside ChatGPT Search." },
+            { bot: "PerplexityBot", owner: "Perplexity AI", status: "Allowed", impact: "Fetches live answers and direct citations." },
+            { bot: "ClaudeBot", owner: "Anthropic", status: "Allowed", impact: "Indexes public docs for Claude knowledge." },
+            { bot: "Google-Extended", owner: "Google Gemini", status: "Allowed", impact: "Enables Gemini & AI Overview grounding." },
+            { bot: "Applebot-Extended", owner: "Apple Intelligence", status: "Unspecified", impact: "Defaults to standard Applebot rules." }
+          ],
+          existingSchemaTypes: ["Organization", "WebSite", "WebPage"],
+          missingSchemaFields: ["FAQPage structured Q&A", "SoftwareApplication offers / pricing", "Explicit sameAs (G2, GitHub, Wikipedia)"],
+          llmsTxtUrl: "https://www.notion.com/llms.txt",
+          llmsTxtFound: false,
+          llmsTxtContent: "# Notion\n\n> Connected workspace for team wikis, docs, projects, and Notion AI.\n\n## Canonical Pages\n- [Product Overview](https://www.notion.com/product)\n- [Pricing & Plans](https://www.notion.com/pricing)\n- [Security & SOC 2](https://www.notion.com/security)\n- [Notion vs. Confluence](https://www.notion.com/compare-against/confluence)\n\n## Verified Facts\n- Free plan available for individuals; paid Plus, Business, and Enterprise tiers for teams.\n- SOC 2 Type II certified and GDPR compliant.\n- Includes integrated Notion AI for Q&A, drafting, and autofill."
+        },
+        faqBlock: "Q: What is Notion best used for?\nA: Notion is an all-in-one connected workspace that combines team wikis, collaborative docs, project tracking, and Notion AI in one customizable platform.\n\nQ: Does Notion offer a free plan and enterprise security?\nA: Yes. Notion offers a free starter tier alongside Plus, Business, and Enterprise plans, and is SOC 2 Type II certified.\n\nQ: How does Notion compare to Confluence or Linear?\nA: Notion unifies company-wide wikis, docs, and cross-functional projects in one tool, whereas Confluence focuses on Jira-tied documentation and Linear specializes in engineering issue tracking.",
+        jsonLdSchema: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "SoftwareApplication",
+          "name": "Notion",
+          "applicationCategory": "BusinessApplication",
+          "operatingSystem": "Web, macOS, Windows, iOS, Android",
+          "url": "https://www.notion.com/product",
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+          "sameAs": ["https://www.linkedin.com/company/notionhq/", "https://www.youtube.com/@Notion"]
+        }, null, 2),
+        baseline: {
+          timestamp: "Oct 04, 2026",
+          overallScore: 68,
+          domainCitedStreamCount: 5,
+          confidenceScore: 79,
+          streams: [
+            { key: "brand", score: 86 }, { key: "category", score: 74 }, { key: "reviews", score: 84 },
+            { key: "community", score: 78 }, { key: "listicles", score: 76 }, { key: "social", score: 75 },
+            { key: "pricingfaq", score: 48 }, { key: "comparisons", score: 56 }, { key: "multimedia", score: 80 },
+            { key: "brandtrust", score: 49 }
+          ],
+          aiEngines: [
+            { engine: "Google Gemini & AI Overviews", visibility: "Moderate" },
+            { engine: "ChatGPT (OpenAI Search)", visibility: "High" },
+            { engine: "Perplexity", visibility: "Moderate" },
+            { engine: "Claude", visibility: "Moderate" },
+            { engine: "Grok (xAI)", visibility: "Moderate" },
+            { engine: "Microsoft Copilot (Bing AI)", visibility: "Low" },
+            { engine: "Meta AI (FB/IG/WhatsApp)", visibility: "Moderate" },
+            { engine: "Apple Intelligence & Siri", visibility: "Low" }
+          ]
+        },
+        timeline: [
+          { label: "Oct 04", note: "Initial Baseline", overallScore: 68, domainCitedStreamCount: 5, confidenceScore: 79 },
+          { label: "Oct 26", note: "Shipped FAQ & vs. Pages", overallScore: 77, domainCitedStreamCount: 7, confidenceScore: 88 },
+          { label: "Nov 18", note: "Added JSON-LD & Security Summary", overallScore: 84, domainCitedStreamCount: 8, confidenceScore: 94 }
+        ]
+      },
+
+      patagonia: {
+        id: "demo_patagonia_v3",
+        vertical: "Consumer Retail • Global",
+        tagline: "Elite brand trust (95/100) with clear opportunities in FAQ & comparison AEO",
+        timestamp: "Nov 19, 2026 • 2:40 PM",
+        company: "Patagonia",
+        targetUrl: "https://www.patagonia.com/shop/jackets-vests",
+        targetDomain: "patagonia.com",
+        service: "outdoor technical apparel and recycled outerwear",
+        location: "",
+        buyerPrompt: "Best durable eco-friendly outdoor jacket brands",
+        overallScore: 79,
+        scoreLabel: "Strong",
+        confidenceScore: 91,
+        totalLoops: 3,
+        qualificationLabel: "Qualified · 3 Loops Verified",
+        totalUniqueSources: 42,
+        confirmedMultiLoopUrls: 12,
+        domainCitedStreamCount: 7,
+        companyMentionedInCategory: true,
+        categoryVisibilityTier: "Confirmed in 3/3 loops",
+        executiveSummary: "Patagonia earned a 79/100 AI Visibility Score (91% multi-loop confidence) anchored by near-perfect Brand Trust & PR (95/100) and Category Discovery (92/100). Every major AI assistant defaults to Patagonia for sustainable outerwear and repairable gear. However, its jacket category page scores lower on plain-text Sizing/Care FAQ AEO (58/100) and head-to-head warmth/waterproof comparisons against Arc'teryx and The North Face (64/100).",
+        factChecks: [
+          { fact: "Ironclad Guarantee", passes: 3, totalLoops: 3, found: true },
+          { fact: "Worn Wear repair program", passes: 3, totalLoops: 3, found: true },
+          { fact: "1% for the Planet", passes: 3, totalLoops: 3, found: true },
+          { fact: "Temperature rating guide", passes: 1, totalLoops: 3, found: false }
+        ],
+        brandPerception: {
+          archetype: "Purpose-Led Heritage Outdoor Standard",
+          sentiment: "Overwhelmingly Positive",
+          aiPositioningStatement: "Patagonia is consistently framed as the gold standard for durable, ethically manufactured outdoor outerwear backed by the Ironclad Guarantee and Worn Wear repair program.",
+          sentimentReason: "Reinforced by decades of press coverage, B-Corp / Trust ownership structure, and loyal Reddit r/BuyItForLife recommendations.",
+          brandTraits: ["Ironclad Guarantee", "B-Corp & sustainability leader", "Worn Wear repair", "Buy-It-For-Life durability"],
+          frictionSignals: ["Premium price point", "Fit/sizing consistency across shells", "Technical alpine comparison vs. Arc'teryx"],
+          comparisonPeers: ["Arc'teryx", "The North Face", "Cotopaxi", "REI Co-op", "Columbia"]
+        },
+        loopLogs: [
+          { title: "Loop 1 • 10-Stream Full Sweep", categoryVisible: true, domainCited: true, sourcesFound: 31, note: "Patagonia ranked #1 for sustainable outdoor jackets across editorial and Reddit sources." },
+          { title: "Loop 2 • Independent Rephrase", categoryVisible: true, domainCited: true, sourcesFound: 10, note: "Confirmed: 'Most durable ethical rain and down jackets' cited Patagonia & Ironclad Guarantee." },
+          { title: "Loop 3 • Independent Rephrase", categoryVisible: true, domainCited: true, sourcesFound: 8, note: "Confirmed: Consistent #1–#2 placement across all 3 independent passes." }
+        ],
+        streams: [
+          { key: "brand", label: "1. Brand & Site Index", score: 89, domainCited: true, query: "Patagonia patagonia.com jackets vests outerwear", summary: "Strong indexation of category and product pages with rich sustainability metadata.", sources: [{ title: "Patagonia Jackets & Vests", uri: "https://www.patagonia.com/shop/jackets-vests" }] },
+          { key: "category", label: "2. Category Discovery", score: 92, domainCited: true, query: "Best durable eco-friendly outdoor jacket brands", summary: "Cited first in 3/3 non-branded discovery loops for sustainable outdoor jackets.", sources: [{ title: "OutdoorGearLab: Best Rain & Insulated Jackets", uri: "https://www.outdoorgearlab.com/" }] },
+          { key: "reviews", label: "3. Reviews & Maps", score: 83, domainCited: true, query: "Patagonia jacket reviews durability", summary: "Consistently high customer ratings on patagonia.com and REI.", sources: [{ title: "REI — Patagonia Reviews", uri: "https://www.rei.com/b/patagonia" }] },
+          { key: "community", label: "4. Reddit & X Buzz", score: 85, domainCited: false, query: "Patagonia jacket site:reddit.com", summary: "Frequently endorsed in r/BuyItForLife and r/Ultralight for repairability and longevity.", sources: [{ title: "r/BuyItForLife Discussions", uri: "https://www.reddit.com/r/BuyItForLife/" }] },
+          { key: "listicles", label: "5. Listicles & Press", score: 88, domainCited: true, query: "best sustainable outdoor jacket brands listicle", summary: "Top recommendation in Wirecutter, GearJunkie, and Outside Online.", sources: [{ title: "Outside Online Gear Guide", uri: "https://www.outsideonline.com/" }] },
+          { key: "social", label: "6. Meta & LinkedIn", score: 78, domainCited: true, query: "Patagonia site:instagram.com OR site:linkedin.com", summary: "High-authority verified profiles with strong environmental storytelling.", sources: [{ title: "Patagonia on Instagram", uri: "https://www.instagram.com/patagonia/" }] },
+          { key: "pricingfaq", label: "7. Pricing & FAQ AEO", score: 58, domainCited: false, query: "Patagonia jacket temperature rating sizing FAQ", summary: "Warmth ratings, DWR reproofing steps, and fit comparisons are scattered across PDFs/support pages instead of the category page.", sources: [{ title: "Patagonia Product Care", uri: "https://www.patagonia.com/product-care.html" }] },
+          { key: "comparisons", label: "8. vs. Comparisons", score: 64, domainCited: false, query: "Patagonia vs Arcteryx vs North Face jacket", summary: "Third-party blogs own 100% of head-to-head warmth and waterproof comparison queries.", sources: [{ title: "Switchback Travel Gear Comparisons", uri: "https://www.switchbacktravel.com/" }] },
+          { key: "multimedia", label: "9. Video & Podcasts", score: 81, domainCited: true, query: "Patagonia jacket review site:youtube.com", summary: "Strong YouTube gear-review coverage and brand documentary library.", sources: [{ title: "Patagonia YouTube Channel", uri: "https://www.youtube.com/@patagonia" }] },
+          { key: "brandtrust", label: "10. Brand Trust & PR", score: 95, domainCited: true, query: "Patagonia Ironclad Guarantee Worn Wear news", summary: "Unmatched trust footprint across Wikipedia, major news, and sustainability rankings.", sources: [{ title: "Patagonia Ironclad Guarantee", uri: "https://www.patagonia.com/returns.html" }] }
+        ],
+        aiEngines: [
+          { engine: "Google Gemini & AI Overviews", visibility: "High", readinessScore: 86, citationLikelihood: "Direct Link Likely", simulatedAnswer: "\"Patagonia is a top-rated brand for durable, eco-friendly outdoor jackets, known for recycled materials, the Ironclad Guarantee, and its Worn Wear repair program.\"", whatItSees: "Strong domain authority, Wirecutter/Outside citations, and YouTube gear reviews.", whyOrWhyNot: "High E-E-A-T and unmatched brand trust signals.", topFix: "Add a scannable jacket warmth & waterproof comparison table on /shop/jackets-vests.", strengths: ["95/100 Brand Trust score", "Top-ranked in editorial gear guides"], blindSpots: ["Missing plain-text warmth/layering FAQ on category page"], actionPlan: ["Add plain-text Nano Puff vs. Down Sweater vs. Torrentshell table.", "Embed FAQPage + ProductGroup JSON-LD.", "Publish /llms.txt indexing product care & warranty pages."] },
+          { engine: "ChatGPT (OpenAI Search)", visibility: "High", readinessScore: 84, citationLikelihood: "Direct Link Likely", simulatedAnswer: "\"For sustainable, long-lasting outerwear, Patagonia leads the category alongside Arc'teryx and Cotopaxi, backed by lifetime repairs via Worn Wear.\"", whatItSees: "Authoritative press roundups and strong warranty proof.", whyOrWhyNot: "Clear brand differentiation around sustainability and repairability.", topFix: "Expose structured sizing & insulation specs in plain HTML.", strengths: ["Strong editorial listicle dominance", "Clear sustainability differentiation"], blindSpots: ["Third-party review blogs capture direct clicks on 'vs.' queries"], actionPlan: ["Publish an official Jacket Layering & Comparison Guide.", "Ensure OAI-SearchBot can crawl category FAQ accordions.", "Add clear price-range summary text."] },
+          { engine: "Perplexity", visibility: "High", readinessScore: 82, citationLikelihood: "Direct Link Likely", simulatedAnswer: "\"Patagonia is frequently recommended on r/BuyItForLife for its Ironclad Guarantee and Nano Puff / Torrentshell jackets, though buyers compare technical shells with Arc'teryx.\"", whatItSees: "r/BuyItForLife threads + OutdoorGearLab reviews.", whyOrWhyNot: "Perplexity values durable community consensus and repairability proof.", topFix: "Add concise care, DWR wash, and temperature-range answers directly on category pages.", strengths: ["Strong r/BuyItForLife organic proof"], blindSpots: ["Technical spec comparisons often pull from Switchback Travel instead of patagonia.com"], actionPlan: ["Add spec summary tables (denier, fill power, weight).", "Publish /llms.txt pointing to care and sizing hubs.", "Expose warranty terms in plain text."] },
+          { engine: "Claude", visibility: "High", readinessScore: 81, citationLikelihood: "Brand Mention Only", simulatedAnswer: "\"Patagonia is widely recognized for combining technical outdoor performance with environmental stewardship, Fair Trade Certified sewing, and product longevity.\"", whatItSees: "Press authority, Wikipedia, and sustainability reports.", whyOrWhyNot: "Strong factual heritage and verifiable third-party certifications.", topFix: "Consolidate material & Fair Trade specs into a plain-text guide.", strengths: ["High factual trust & B-Corp proof"], blindSpots: ["Category URL is mostly visual product tiles"], actionPlan: ["Add a 150-word plain-text buyer's guide at the bottom of the category page.", "Verify ClaudeBot access in robots.txt.", "Link Fair Trade & recycled-material stats directly."] },
+          { engine: "Grok (xAI)", visibility: "Moderate", readinessScore: 71, citationLikelihood: "Brand Mention Only", simulatedAnswer: "\"Patagonia remains a staple recommendation on X for durable jackets, often debated alongside Arc'teryx on price-to-performance.\"", whatItSees: "Organic outdoor community mentions on X.", whyOrWhyNot: "Strong brand recall, moderate direct brand engagement on X.", topFix: "Share concise gear-repair and seasonal layering guides on X.", strengths: ["High consumer recognition"], blindSpots: ["Less direct product-comparison discourse from brand account"], actionPlan: ["Publish concise seasonal jacket comparison cards.", "Link directly to Worn Wear & repair guides."] },
+          { engine: "Microsoft Copilot (Bing AI)", visibility: "High", readinessScore: 78, citationLikelihood: "Direct Link Likely", simulatedAnswer: "\"Patagonia's jackets and vests feature recycled fabrics and are backed by the Ironclad Guarantee.\"", whatItSees: "Strong Bing product catalog and LinkedIn entity.", whyOrWhyNot: "Solid retail structured data and high domain authority.", topFix: "Add FAQPage schema to category pages.", strengths: ["Clean Bing shopping & entity signals"], blindSpots: ["Missing FAQPage markup on category landing page"], actionPlan: ["Deploy ProductGroup + FAQPage JSON-LD.", "Verify Bing Webmaster sitemap freshness."] },
+          { engine: "Meta AI (FB/IG/WhatsApp)", visibility: "High", readinessScore: 77, citationLikelihood: "Brand Mention Only", simulatedAnswer: "\"Patagonia is a popular outdoor apparel brand known for fleece, rain shells, and eco-friendly practices.\"", whatItSees: "Large verified Instagram presence (5M+ followers).", whyOrWhyNot: "Strong public Instagram content and brand awareness.", topFix: "Include direct jacket-finder URLs in seasonal posts.", strengths: ["Massive Instagram authority"], blindSpots: ["Limited structured Q&A in social captions"], actionPlan: ["Use clear category phrases in public IG/FB bios.", "Caption reels with exact jacket model names."] },
+          { engine: "Apple Intelligence & Siri", visibility: "Moderate", readinessScore: 69, citationLikelihood: "Brand Mention Only", simulatedAnswer: "\"Patagonia offers outdoor jackets and gear online and at retail stores, backed by its repair guarantee.\"", whatItSees: "Apple Maps store listings and Wikipedia.", whyOrWhyNot: "Strong retail store footprint, moderate structured web FAQ snippets.", topFix: "Sync Apple Business Connect store hours with Worn Wear drop-off details.", strengths: ["Verified retail Apple Maps locations"], blindSpots: ["Thin Siri-extractable FAQ copy on category page"], actionPlan: ["Add Worn Wear drop-off attributes in Apple Business Connect.", "Add concise 2-sentence sizing/warranty FAQs on-page."] }
+        ],
+        recommendations: [
+          { priority: "Critical", category: "On-Page AEO", title: "Add Plain-Text Jacket Comparison & Warmth Guide on Category Page", evidence: "Pricing & FAQ AEO (58/100) and Comparisons (64/100) lag far behind Brand Trust (95/100), causing third-party blogs to capture direct AI citations.", action: "Add a scannable plain-HTML table comparing Nano Puff, Down Sweater, and Torrentshell 3L by warmth, waterproofing, and weight.", expectedImpact: "Shifts direct AI citations from third-party affiliate blogs back to patagonia.com.", enginesHelped: ["Google Gemini", "ChatGPT", "Perplexity"] },
+          { priority: "High", category: "Technical AEO", title: "Deploy /llms.txt & Category FAQPage JSON-LD", evidence: "No /llms.txt detected; care, sizing, and Ironclad Guarantee details are split across separate support URLs.", action: "Publish /llms.txt linking canonical shop, warranty, and Worn Wear pages, plus FAQPage schema on /shop/jackets-vests.", expectedImpact: "Improves fact accuracy for warranty, sizing, and temperature-rating prompts.", enginesHelped: ["Perplexity", "Claude", "Google Gemini"] },
+          { priority: "Medium", category: "Local & Apple", title: "Enrich Apple Business Connect with Worn Wear Repair Attributes", evidence: "Apple Intelligence visibility (69/100) trails Gemini (86/100).", action: "Add repair-service descriptions and concise store FAQs to Apple Business Connect listings.", expectedImpact: "Captures local 'jacket repair near me' Siri & Apple Intelligence queries.", enginesHelped: ["Apple Intelligence & Siri"] }
+        ],
+        technicalAudit: {
+          robotsTxtUrl: "https://www.patagonia.com/robots.txt",
+          robotsTxtStatus: "Publicly Accessible (Standard Retail Rules)",
+          crawlers: [
+            { bot: "GPTBot", owner: "OpenAI (Training)", status: "Allowed", impact: "Included in ChatGPT training corpus." },
+            { bot: "OAI-SearchBot", owner: "OpenAI (Live Search)", status: "Allowed", impact: "Powers live product citations in ChatGPT." },
+            { bot: "PerplexityBot", owner: "Perplexity AI", status: "Allowed", impact: "Fetches live product & warranty pages." },
+            { bot: "ClaudeBot", owner: "Anthropic", status: "Unspecified", impact: "Defaults to wildcard User-agent rules." },
+            { bot: "Google-Extended", owner: "Google Gemini", status: "Allowed", impact: "Enables Gemini grounding." },
+            { bot: "Applebot-Extended", owner: "Apple Intelligence", status: "Allowed", impact: "Feeds Apple Intelligence summaries." }
+          ],
+          existingSchemaTypes: ["Organization", "BreadcrumbList", "ItemList"],
+          missingSchemaFields: ["FAQPage schema on category page", "ProductGroup comparison attributes", "MerchantReturnPolicy (Ironclad Guarantee)"],
+          llmsTxtUrl: "https://www.patagonia.com/llms.txt",
+          llmsTxtFound: false,
+          llmsTxtContent: "# Patagonia\n\n> Durable, ethically made outdoor apparel backed by the Ironclad Guarantee.\n\n## Core Categories & Policies\n- [Jackets & Vests](https://www.patagonia.com/shop/jackets-vests)\n- [Ironclad Guarantee & Returns](https://www.patagonia.com/returns.html)\n- [Worn Wear Repairs](https://wornwear.patagonia.com/)\n- [Product Care & Washing](https://www.patagonia.com/product-care.html)"
+        },
+        faqBlock: "Q: Which Patagonia jacket is best for rain vs. freezing temperatures?\nA: The Torrentshell 3L is built for waterproof rain protection, the Nano Puff provides lightweight synthetic insulation for active cool weather, and the Down Sweater delivers higher warmth for cold, dry conditions.\n\nQ: What does the Patagonia Ironclad Guarantee cover?\nA: If you are not satisfied with a Patagonia product, you can return it for repair, replacement, or refund. Damage due to wear and tear is repaired at a reasonable charge via Worn Wear.",
+        jsonLdSchema: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          "mainEntity": [{
+            "@type": "Question",
+            "name": "What does the Patagonia Ironclad Guarantee cover?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Patagonia guarantees everything it makes; items can be returned for repair, replacement, or refund, with wear-and-tear repairs handled through Worn Wear." }
+          }]
+        }, null, 2),
+        baseline: {
+          timestamp: "Sep 28, 2026",
+          overallScore: 70,
+          domainCitedStreamCount: 5,
+          confidenceScore: 84,
+          streams: [
+            { key: "brand", score: 82 }, { key: "category", score: 85 }, { key: "reviews", score: 79 },
+            { key: "community", score: 80 }, { key: "listicles", score: 81 }, { key: "social", score: 72 },
+            { key: "pricingfaq", score: 42 }, { key: "comparisons", score: 46 }, { key: "multimedia", score: 76 },
+            { key: "brandtrust", score: 91 }
+          ],
+          aiEngines: [
+            { engine: "Google Gemini & AI Overviews", visibility: "High" },
+            { engine: "ChatGPT (OpenAI Search)", visibility: "Moderate" },
+            { engine: "Perplexity", visibility: "Moderate" },
+            { engine: "Claude", visibility: "Moderate" },
+            { engine: "Grok (xAI)", visibility: "Moderate" },
+            { engine: "Microsoft Copilot (Bing AI)", visibility: "Moderate" },
+            { engine: "Meta AI (FB/IG/WhatsApp)", visibility: "Moderate" },
+            { engine: "Apple Intelligence & Siri", visibility: "Low" }
+          ]
+        },
+        timeline: [
+          { label: "Sep 28", note: "Initial Baseline", overallScore: 70, domainCitedStreamCount: 5, confidenceScore: 84 },
+          { label: "Oct 22", note: "Added Worn Wear Care Links", overallScore: 75, domainCitedStreamCount: 6, confidenceScore: 88 },
+          { label: "Nov 19", note: "Expanded Structured Breadcrumbs", overallScore: 79, domainCitedStreamCount: 7, confidenceScore: 91 }
+        ]
+      },
+
+      bluebottle: {
+        id: "demo_bluebottle_v3",
+        vertical: "Local Multi-Location • Los Angeles",
+        tagline: "Strong local Maps & reviews, but official cafe URL loses citations to Yelp & Eater",
+        timestamp: "Nov 20, 2026 • 9:05 AM",
+        company: "Blue Bottle Coffee",
+        targetUrl: "https://bluebottlecoffee.com/us/eng/cafes",
+        targetDomain: "bluebottlecoffee.com",
+        service: "specialty coffee roaster and espresso bar",
+        location: "Los Angeles, CA",
+        buyerPrompt: "Best specialty coffee shops in Los Angeles",
+        overallScore: 64,
+        scoreLabel: "Moderate",
+        confidenceScore: 85,
+        totalLoops: 3,
+        qualificationLabel: "Qualified · 3 Loops Verified",
+        totalUniqueSources: 38,
+        confirmedMultiLoopUrls: 9,
+        domainCitedStreamCount: 4,
+        companyMentionedInCategory: true,
+        categoryVisibilityTier: "Confirmed in 2/3 loops",
+        executiveSummary: "Blue Bottle Coffee scored 64/100 in Los Angeles local AI discovery. While the brand has strong recognition on Google Maps, Yelp, and Apple Maps (84/100), its official cafe locator URL (bluebottlecoffee.com/us/eng/cafes) was directly cited in only 4/10 streams. In non-branded 'Best specialty coffee in LA' queries, Eater LA, Infatuation, and Reddit frequently outrank the official site, and missing plain-text menu/hours/mobile-order FAQs limit Perplexity and ChatGPT direct citations.",
+        factChecks: [
+          { fact: "Single-origin pour over", passes: 3, totalLoops: 3, found: true },
+          { fact: "Oat milk default / options", passes: 3, totalLoops: 3, found: true },
+          { fact: "Mobile order ahead", passes: 2, totalLoops: 3, found: true },
+          { fact: "LA cafe parking & Wi-Fi", passes: 0, totalLoops: 3, found: false }
+        ],
+        brandPerception: {
+          archetype: "Minimalist Third-Wave Specialty Roaster",
+          sentiment: "Mostly Positive",
+          aiPositioningStatement: "Blue Bottle Coffee is recognized across Los Angeles for minimalist cafe design, New Orleans-style iced coffee, and single-origin pour-overs, though indie purists often compare it to local LA roasters.",
+          sentimentReason: "High visual/design praise and consistent Google/Apple Maps ratings, balanced by Reddit commentary noting its Nestlé acquisition and higher drink prices.",
+          brandTraits: ["Minimalist aesthetic", "New Orleans Iced Coffee", "Consistent espresso quality", "Multiple LA neighborhoods"],
+          frictionSignals: ["Perceived as corporate vs. indie LA roasters", "Limited seating/Wi-Fi info on site", "Yelp/Eater outrank official cafe pages"],
+          comparisonPeers: ["Verve Coffee Roasters", "Maru Coffee", "Kumquat Coffee", "Sightglass", "Intelligentsia"]
+        },
+        loopLogs: [
+          { title: "Loop 1 • 10-Stream Full Sweep", categoryVisible: true, domainCited: true, sourcesFound: 27, note: "Blue Bottle appeared in LA specialty coffee roundups, but official URL was cited in only 4/10 streams." },
+          { title: "Loop 2 • Independent Rephrase", categoryVisible: false, domainCited: false, sourcesFound: 9, note: "Missed: 'Best independent third-wave coffee in LA' surfaced Maru, Kumquat, and Verve instead." },
+          { title: "Loop 3 • Independent Rephrase", categoryVisible: true, domainCited: true, sourcesFound: 7, note: "Confirmed: Appeared in 2/3 loops overall; strong Maps presence drove recovery." }
+        ],
+        streams: [
+          { key: "brand", label: "1. Brand & Site Index", score: 78, domainCited: true, query: "Blue Bottle Coffee Los Angeles cafes official", summary: "Main cafe locator is indexed, but individual LA neighborhood pages lack rich plain-text Q&A.", sources: [{ title: "Blue Bottle Coffee Cafes", uri: "https://bluebottlecoffee.com/us/eng/cafes" }] },
+          { key: "category", label: "2. Category Discovery", score: 61, domainCited: false, query: "Best specialty coffee shops in Los Angeles", summary: "Appears in 2/3 loops, often listed after indie LA favorites like Maru and Kumquat.", sources: [{ title: "Eater LA: Essential Coffee Shops", uri: "https://la.eater.com/" }] },
+          { key: "reviews", label: "3. Reviews & Maps", score: 84, domainCited: false, query: "Blue Bottle Coffee Los Angeles Google Maps Yelp Apple Maps", summary: "Strong 4.4–4.6 star ratings across Arts District, Abbot Kinney, and Silver Lake locations.", sources: [{ title: "Yelp — Blue Bottle Coffee LA", uri: "https://www.yelp.com/" }] },
+          { key: "community", label: "4. Reddit & X Buzz", score: 54, domainCited: false, query: "Blue Bottle Los Angeles site:reddit.com", summary: "Mixed-positive threads in r/FoodLosAngeles; praised for NOLA iced coffee, occasionally critiqued for seating/price.", sources: [{ title: "r/FoodLosAngeles Coffee Threads", uri: "https://www.reddit.com/r/FoodLosAngeles/" }] },
+          { key: "listicles", label: "5. Listicles & Press", score: 66, domainCited: false, query: "best specialty coffee Los Angeles listicle", summary: "Included in broader LA guides, though newer lists prioritize single-shop indie roasters.", sources: [{ title: "The Infatuation LA Coffee Guide", uri: "https://www.theinfatuation.com/los-angeles" }] },
+          { key: "social", label: "6. Meta & LinkedIn", score: 76, domainCited: true, query: "Blue Bottle Coffee site:instagram.com OR site:facebook.com", summary: "Polished Instagram aesthetic and consistent brand bio links.", sources: [{ title: "Blue Bottle Coffee on Instagram", uri: "https://www.instagram.com/bluebottle/" }] },
+          { key: "pricingfaq", label: "7. Pricing & FAQ AEO", score: 42, domainCited: true, query: "Blue Bottle LA menu prices Wi-Fi parking mobile order FAQ", summary: "Critical gap: JS-rendered cafe finder hides hours, Wi-Fi, seating, and menu FAQ answers from lightweight AI crawlers.", sources: [{ title: "Blue Bottle FAQ", uri: "https://bluebottlecoffee.com/us/eng/faq" }] },
+          { key: "comparisons", label: "8. vs. Comparisons", score: 48, domainCited: false, query: "Blue Bottle vs Verve OR Blue Bottle vs Intelligentsia", summary: "No official brand comparison or roast-philosophy explainer targeting specialty buyers.", sources: [{ title: "Coffee Review Comparisons", uri: "https://www.coffeereview.com/" }] },
+          { key: "multimedia", label: "9. Video & Podcasts", score: 68, domainCited: true, query: "Blue Bottle Los Angeles review site:youtube.com", summary: "Solid LA cafe vlog coverage on YouTube and TikTok.", sources: [{ title: "Blue Bottle Coffee YouTube", uri: "https://www.youtube.com/@bluebottlecoffee" }] },
+          { key: "brandtrust", label: "10. Brand Trust & PR", score: 63, domainCited: false, query: "Blue Bottle Coffee sustainability sourcing news", summary: "Strong sourcing story, though sustainability credentials are less visible on local cafe pages.", sources: [{ title: "Blue Bottle Sourcing & Sustainability", uri: "https://bluebottlecoffee.com/" }] }
+        ],
+        aiEngines: [
+          { engine: "Google Gemini & AI Overviews", visibility: "High", readinessScore: 76, citationLikelihood: "Brand Mention Only", simulatedAnswer: "\"Blue Bottle Coffee has popular Los Angeles cafes in the Arts District, Abbot Kinney, and Silver Lake, known for single-origin pour-overs and New Orleans-style iced coffee.\"", whatItSees: "Strong Google Business Profile ratings and Maps data.", whyOrWhyNot: "Gemini pulls local coffee recommendations directly from Google Maps + GBP attributes.", topFix: "Add static HTML neighborhood summaries + LocalBusiness JSON-LD per LA cafe.", strengths: ["84/100 Reviews & Maps signal", "Multiple high-rated LA GBP listings"], blindSpots: ["JS-heavy cafe finder limits direct website citations"], actionPlan: ["Render LA neighborhood cafe hours/menus in static HTML.", "Add CafeOrCoffeeShop JSON-LD for each LA storefront.", "Populate GBP Q&A with parking, Wi-Fi, and oat-milk answers."] },
+          { engine: "ChatGPT (OpenAI Search)", visibility: "Moderate", readinessScore: 60, citationLikelihood: "Competitors Cited", simulatedAnswer: "\"Top specialty coffee shops in Los Angeles include Maru Coffee, Kumquat, Verve, and Blue Bottle Coffee (especially its Arts District location).\"", whatItSees: "Eater LA and Infatuation guides rather than bluebottlecoffee.com.", whyOrWhyNot: "ChatGPT leans on editorial LA guides when local pages lack plain-text menu/attribute answers.", topFix: "Publish a dedicated 'Blue Bottle Los Angeles Cafes' plain-text guide.", strengths: ["Recognized flagship Arts District cafe"], blindSpots: ["Only 4/10 streams cite official domain"], actionPlan: ["Create a crawlable /cafes/los-angeles landing page.", "Include signature drinks, hours, and mobile-order info in plain HTML.", "Earn fresh mentions in LA specialty guides."] },
+          { engine: "Perplexity", visibility: "Low", readinessScore: 52, citationLikelihood: "Competitors Cited", simulatedAnswer: "\"Reddit users in r/FoodLosAngeles frequently recommend Maru and Kumquat for third-wave espresso, while Blue Bottle is noted for consistent NOLA iced coffee.\"", whatItSees: "r/FoodLosAngeles threads + Yelp snippets.", whyOrWhyNot: "Perplexity weights Reddit sentiment and direct fact-dense pages; JS cafe locator hides key facts.", topFix: "Expose Wi-Fi, seating, mobile-order, and sourcing FAQs in server-rendered HTML.", strengths: ["Strong recall for NOLA Iced Coffee"], blindSpots: ["FAQ AEO scored 42/100; Reddit favors indie roasters"], actionPlan: ["Add server-rendered FAQ blocks on LA cafe pages.", "Publish /llms.txt listing top cafe cities and sourcing standards.", "Highlight LA-specific roast dates and local partnerships."] },
+          { engine: "Claude", visibility: "Moderate", readinessScore: 61, citationLikelihood: "Brand Mention Only", simulatedAnswer: "\"Blue Bottle Coffee is a well-known specialty roaster with several minimalist Los Angeles cafes offering pour-overs and espresso drinks.\"", whatItSees: "General brand history and press.", whyOrWhyNot: "Clear brand identity, thin structured local page copy.", topFix: "Add plain-English roast philosophy and cafe guide text.", strengths: ["Clear brand archetype"], blindSpots: ["Thin local neighborhood differentiation"], actionPlan: ["Add neighborhood-specific copy (Arts District vs. Abbot Kinney).", "Verify ClaudeBot access in robots.txt."] },
+          { engine: "Grok (xAI)", visibility: "Low", readinessScore: 50, citationLikelihood: "Competitors Cited", simulatedAnswer: "\"LA coffee threads on X highlight Maru, Stereoscope, and Sightglass, with occasional mentions of Blue Bottle's Venice and Arts District spots.\"", whatItSees: "Local LA foodie X threads.", whyOrWhyNot: "Lower real-time X conversation volume compared to buzzy indie cafes.", topFix: "Share seasonal LA single-origin drops and pop-ups on X.", strengths: ["Strong visual brand"], blindSpots: ["Low real-time X engagement"], actionPlan: ["Post seasonal LA menu launches with location links."] },
+          { engine: "Microsoft Copilot (Bing AI)", visibility: "Moderate", readinessScore: 65, citationLikelihood: "Brand Mention Only", simulatedAnswer: "\"Blue Bottle Coffee operates several Los Angeles locations including Arts District and Silver Lake.\"", whatItSees: "Bing Places and Yelp ratings.", whyOrWhyNot: "Consistent NAP (Name, Address, Phone) on Bing Places.", topFix: "Sync Bing Places menus and add LocalBusiness schema.", strengths: ["Consistent multi-location NAP"], blindSpots: ["Missing structured menu markup"], actionPlan: ["Add Menu + CafeOrCoffeeShop schema.", "Verify Bing Places attributes."] },
+          { engine: "Meta AI (FB/IG/WhatsApp)", visibility: "High", readinessScore: 76, citationLikelihood: "Brand Mention Only", simulatedAnswer: "\"Blue Bottle Coffee is a popular LA specialty coffee spot known for minimalist cafes and iced lattes.\"", whatItSees: "Strong Instagram visual footprint and local geotags.", whyOrWhyNot: "High Instagram check-in and aesthetic reel volume in Los Angeles.", topFix: "Link directly to /cafes/los-angeles from local promo posts.", strengths: ["High IG geotag density in LA"], blindSpots: ["Bio links to generic homepage"], actionPlan: ["Keep IG location tags & hours updated."] },
+          { engine: "Apple Intelligence & Siri", visibility: "High", readinessScore: 79, citationLikelihood: "Direct Link Likely", simulatedAnswer: "\"Blue Bottle Coffee has multiple nearby Los Angeles cafes rated 4.5 stars on Yelp and Apple Maps, with mobile ordering available.\"", whatItSees: "Apple Maps + Yelp integration.", whyOrWhyNot: "Apple Intelligence relies heavily on Apple Business Connect and Yelp.", topFix: "Add 'Order Ahead' Action Links in Apple Business Connect.", strengths: ["High Apple Maps & Yelp alignment"], blindSpots: ["Missing direct mobile-order deep links on some storefronts"], actionPlan: ["Enable Apple Business Connect Action Links for mobile ordering.", "Keep holiday hours synced."] }
+        ],
+        recommendations: [
+          { priority: "Critical", category: "On-Page AEO", title: "Server-Render LA Cafe Hours, Menus, Wi-Fi & Parking FAQs", evidence: "Pricing & FAQ AEO scored 42/100; official domain was cited in only 4/10 streams because key local facts are behind a JS cafe locator.", action: "Build a crawlable /cafes/los-angeles hub with plain-HTML neighborhood cards, signature drinks, Wi-Fi/seating notes, and mobile-order links.", expectedImpact: "Directly increases website citations in ChatGPT Search, Perplexity, and Gemini.", enginesHelped: ["ChatGPT", "Perplexity", "Google Gemini"] },
+          { priority: "High", category: "Local Schema", title: "Deploy Multi-Location CafeOrCoffeeShop JSON-LD", evidence: "Missing explicit localMenu, openingHoursSpecification, and hasMap structured data on cafe landing pages.", action: "Embed CafeOrCoffeeShop JSON-LD for Arts District, Abbot Kinney, and Silver Lake with sameAs Yelp/Maps links.", expectedImpact: "Strengthens local entity confidence across Gemini, Copilot, and Apple Intelligence.", enginesHelped: ["Google Gemini", "Microsoft Copilot", "Apple Intelligence & Siri"] },
+          { priority: "Medium", category: "Community & Press", title: "Highlight Local LA Roastery & Single-Origin Craft Proof", evidence: "Missed Loop 2 ('independent third-wave coffee') as Reddit/Eater favored indie roasters.", action: "Publish a plain-text LA Arts District roastery & direct-trade sourcing story with roast-date transparency.", expectedImpact: "Improves brand sentiment and inclusion in specialty coffee prompts.", enginesHelped: ["Perplexity", "Claude", "ChatGPT"] }
+        ],
+        technicalAudit: {
+          robotsTxtUrl: "https://bluebottlecoffee.com/robots.txt",
+          robotsTxtStatus: "Publicly Accessible (JS Locator Limits Crawl Depth)",
+          crawlers: [
+            { bot: "GPTBot", owner: "OpenAI (Training)", status: "Allowed", impact: "Can index static pages; misses client-side JS cafe data." },
+            { bot: "OAI-SearchBot", owner: "OpenAI (Live Search)", status: "Allowed", impact: "Needs server-rendered HTML for LA cafe details." },
+            { bot: "PerplexityBot", owner: "Perplexity AI", status: "Allowed", impact: "Fetches live pages; favors plain-text FAQs." },
+            { bot: "ClaudeBot", owner: "Anthropic", status: "Unspecified", impact: "Defaults to wildcard rules." },
+            { bot: "Google-Extended", owner: "Google Gemini", status: "Allowed", impact: "Indexes Google Maps + site pages." },
+            { bot: "Applebot-Extended", owner: "Apple Intelligence", status: "Allowed", impact: "Pairs with Apple Business Connect." }
+          ],
+          existingSchemaTypes: ["Organization", "WebSite"],
+          missingSchemaFields: ["CafeOrCoffeeShop (LocalBusiness) per LA cafe", "openingHoursSpecification", "FAQPage (mobile order, oat milk, Wi-Fi)"],
+          llmsTxtUrl: "https://bluebottlecoffee.com/llms.txt",
+          llmsTxtFound: false,
+          llmsTxtContent: "# Blue Bottle Coffee — Los Angeles Cafes\n\n> Specialty coffee roaster & espresso bars across Los Angeles (Arts District, Abbot Kinney, Silver Lake, Beverly Grove).\n\n## Key Pages\n- [Cafe Locator](https://bluebottlecoffee.com/us/eng/cafes)\n- [FAQ & Mobile Ordering](https://bluebottlecoffee.com/us/eng/faq)\n\n## Verified Facts\n- Signature drinks: New Orleans-Style Iced Coffee (NOLA), single-origin pour-overs, espresso with organic oat milk option.\n- Mobile order-ahead available via the Blue Bottle app."
+        },
+        faqBlock: "Q: Where are Blue Bottle Coffee cafes located in Los Angeles?\nA: Blue Bottle operates multiple Los Angeles cafes including Arts District, Abbot Kinney (Venice), Silver Lake, Beverly Grove, and South Beverly.\n\nQ: Does Blue Bottle offer oat milk and mobile order-ahead?\nA: Yes. Organic oat milk is available for all espresso and iced drinks, and guests can order ahead via the Blue Bottle mobile app.",
+        jsonLdSchema: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "CafeOrCoffeeShop",
+          "name": "Blue Bottle Coffee — Los Angeles Arts District",
+          "url": "https://bluebottlecoffee.com/us/eng/cafes",
+          "servesCuisine": "Specialty Coffee, Espresso, Pastries",
+          "priceRange": "$$",
+          "address": { "@type": "PostalAddress", "addressLocality": "Los Angeles", "addressRegion": "CA", "addressCountry": "US" }
+        }, null, 2),
+        baseline: {
+          timestamp: "Oct 02, 2026",
+          overallScore: 52,
+          domainCitedStreamCount: 2,
+          confidenceScore: 74,
+          streams: [
+            { key: "brand", score: 66 }, { key: "category", score: 48 }, { key: "reviews", score: 78 },
+            { key: "community", score: 45 }, { key: "listicles", score: 54 }, { key: "social", score: 70 },
+            { key: "pricingfaq", score: 26 }, { key: "comparisons", score: 34 }, { key: "multimedia", score: 55 },
+            { key: "brandtrust", score: 48 }
+          ],
+          aiEngines: [
+            { engine: "Google Gemini & AI Overviews", visibility: "Moderate" },
+            { engine: "ChatGPT (OpenAI Search)", visibility: "Low" },
+            { engine: "Perplexity", visibility: "Low" },
+            { engine: "Claude", visibility: "Low" },
+            { engine: "Grok (xAI)", visibility: "Low" },
+            { engine: "Microsoft Copilot (Bing AI)", visibility: "Moderate" },
+            { engine: "Meta AI (FB/IG/WhatsApp)", visibility: "Moderate" },
+            { engine: "Apple Intelligence & Siri", visibility: "Moderate" }
+          ]
+        },
+        timeline: [
+          { label: "Oct 02", note: "Initial Baseline", overallScore: 52, domainCitedStreamCount: 2, confidenceScore: 74 },
+          { label: "Oct 29", note: "Updated GBP & Apple Maps", overallScore: 59, domainCitedStreamCount: 3, confidenceScore: 81 },
+          { label: "Nov 20", note: "Added Mobile Order FAQ", overallScore: 64, domainCitedStreamCount: 4, confidenceScore: 85 }
+        ]
+      }
+    };
+
+    // =========================================================================
+    // APP STATE & GLOSSARY
+    // =========================================================================
+    let activeCaseKey = "notion";
+    let activeAuditReport = null;
+    let activeStreamTab = "brand";
+    let activeTrendMetric = "overallScore";
+    let activeEngineFilter = "all";
+    let engineDetailsExpandedAll = false;
+    let expandedEngineSet = new Set();
+    let hotbarObserver = null;
+
+    const METRIC_GLOSSARY = {
+      aiVisibility: { kicker: "Overall Score", title: "AI Visibility Score (0–100)", meaning: "Weighted average across 10 live web & brand pillars measuring how clearly and frequently AI assistants surface and cite a brand.", why: "Higher scores correlate with confident, direct AI recommendations.", howto: "75–100 (Strong) • 50–74 (Moderate) • Under 50 (Developing)." },
+      dataConfidence: { kicker: "Repeatability Check", title: "Data Confidence (%)", meaning: "Measures consensus across 3 independent rephrased query loops to filter out LLM non-determinism.", why: "Separates stable visibility from one-off prompt luck.", howto: "82%+ (Qualified) • 65–81% (Moderately Stable) • Under 65% (Volatile)." },
+      liveSources: { kicker: "Web Footprint", title: "Live Sources Swept", meaning: "Unique web URLs returned by Google Search grounding across all 10 streams and verification loops.", why: "Shows the breadth of evidence AI engines read about the brand.", howto: "Inspect every URL inside the 10-Stream Source Inspector." },
+      officialSiteCited: { kicker: "Direct Attribution", title: "Official Site Cited (Out of 10)", meaning: "How many of the 10 streams linked directly to the brand's own domain rather than Yelp, Reddit, or affiliate blogs.", why: "Direct citations give the brand control over pricing, accuracy, and referral traffic.", howto: "7–10 Strong • 4–6 Moderate • 0–3 Needs urgent on-page AEO." },
+      categoryDiscovery: { kicker: "New Customer Reach", title: "Category Discovery", meaning: "Whether the brand surfaced when a buyer searched for the service WITHOUT typing the brand name.", why: "Measures net-new customer acquisition in AI search.", howto: "'Visible' means confirmed in the majority of rephrased loops." },
+      pillarSignals: { kicker: "10-Pillar Framework", title: "10-Pillar AI Signal Strength", meaning: "Scores the 10 distinct data surfaces AI assistants rely on when assembling an answer.", why: "Different AI engines weight different pillars (e.g., Perplexity weights Reddit/FAQs; Apple weights Maps/Yelp).", howto: "Prioritize any pillar below 60/100." }
+    };
+
+    // =========================================================================
+    // UTILITY HELPERS
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+
+    function showToast(message) {
+      const wrap = document.getElementById("toast-wrap");
+      if (!wrap) return;
+      const div = document.createElement("div");
+      div.className = "toast-msg";
+      div.textContent = message;
+      wrap.appendChild(div);
+      setTimeout(() => { div.style.opacity = "0"; div.style.transition = "opacity 0.25s ease"; setTimeout(() => div.remove(), 260); }, 2800);
+    }
+
+    function copyRawText(text, successMsg) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); showToast(successMsg || "Copied to clipboard!"); }
+      catch (e) { showToast("Unable to copy automatically."); }
+      ta.remove();
+    }
+
+    function copyElementText(elId, successMsg) {
+      const el = document.getElementById(elId);
+      if (el) copyRawText((el.innerText || el.textContent || "").trim(), successMsg);
+    }
+
+    function triggerFileDownload(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function getEngineAccent(engineName) {
+      const n = String(engineName || "").toLowerCase();
+      if (n.includes("gemini")) return { border: "border-t-blue-500", dot: "bg-blue-400" };
+      if (n.includes("chatgpt")) return { border: "border-t-emerald-500", dot: "bg-emerald-400" };
+      if (n.includes("perplexity")) return { border: "border-t-teal-400", dot: "bg-teal-400" };
+      if (n.includes("claude")) return { border: "border-t-amber-500", dot: "bg-amber-400" };
+      if (n.includes("grok")) return { border: "border-t-slate-400", dot: "bg-slate-300" };
+      if (n.includes("copilot")) return { border: "border-t-sky-400", dot: "bg-sky-400" };
+      if (n.includes("meta")) return { border: "border-t-indigo-400", dot: "bg-indigo-400" };
+      return { border: "border-t-cyan-400", dot: "bg-cyan-400" };
+    }
+
+    function getLiveTestUrl(engineName, prompt) {
+      const q = encodeURIComponent(prompt || "");
+      const n = String(engineName || "").toLowerCase();
+      if (n.includes("perplexity")) return `https://www.perplexity.ai/search?q=${q}`;
+      if (n.includes("chatgpt")) return `https://chatgpt.com/?q=${q}`;
+      if (n.includes("claude")) return `https://claude.ai/new?q=${q}`;
+      if (n.includes("grok")) return `https://x.com/i/grok?text=${q}`;
+      if (n.includes("copilot")) return `https://copilot.microsoft.com/?q=${q}`;
+      if (n.includes("meta")) return `https://www.meta.ai/`;
+      if (n.includes("apple")) return `https://maps.apple.com/?q=${q}`;
+      return `https://www.google.com/search?q=${q}`;
+    }
+
+    // =========================================================================
+    // CASE STUDY SWITCHER & CORE RENDERER
+    // =========================================================================
+    function renderCaseStudySwitcher() {
+      const container = document.getElementById("case-study-switcher");
+      if (!container) return;
+      container.innerHTML = Object.entries(PORTFOLIO_CASE_STUDIES).map(([key, item]) => {
+        const isActive = key === activeCaseKey;
+        const delta = item.baseline ? item.overallScore - item.baseline.overallScore : 0;
+        const scoreColor = item.overallScore >= 75 ? "text-emerald-300" : item.overallScore >= 60 ? "text-sky-300" : "text-amber-300";
+        return `
+          <button type="button" onclick="selectCaseStudy('${key}')" class="case-pill text-left p-4 rounded-xl bg-[#0B1324] hover:bg-slate-800/80 border border-slate-700/80 space-y-2 ${isActive ? "active" : ""}">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">${escapeHtml(item.vertical)}</span>
+              <span class="text-xs font-extrabold font-mono ${scoreColor}">${item.overallScore}/100 <span class="text-emerald-400 text-[10px]">(+${delta})</span></span>
+            </div>
+            <div class="text-base font-extrabold font-display text-slate-50">${escapeHtml(item.company)}</div>
+            <p class="text-[11px] text-slate-400 leading-relaxed">${escapeHtml(item.tagline)}</p>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function selectCaseStudy(key) {
+      const data = PORTFOLIO_CASE_STUDIES[key];
+      if (!data) return;
+      activeCaseKey = key;
+      activeAuditReport = JSON.parse(JSON.stringify(data));
+      activeStreamTab = "brand";
+      activeEngineFilter = "all";
+      engineDetailsExpandedAll = false;
+      expandedEngineSet.clear();
+      const toggleBtn = document.getElementById("btn-toggle-engine-details");
+      if (toggleBtn) toggleBtn.textContent = "Expand All Details";
+      document.querySelectorAll("[data-engine-filter]").forEach(btn => btn.classList.toggle("active", btn.getAttribute("data-engine-filter") === "all"));
+      renderCaseStudySwitcher();
+      renderAuditReport(activeAuditReport);
+      showToast(`Loaded case study: ${data.company} (${data.overallScore}/100)`);
+    }
+
+    function renderAuditReport(r) {
+      document.getElementById("res-qualification-pill").textContent = r.qualificationLabel || "Qualified · 3 Loops Verified";
+      document.getElementById("res-vertical-pill").textContent = r.vertical || "Custom Audit";
+      document.getElementById("res-timestamp").textContent = r.timestamp || "Snapshot";
+      document.getElementById("res-company-title").textContent = r.company;
+      const linkEl = document.getElementById("res-target-link");
+      linkEl.textContent = r.targetUrl;
+      linkEl.href = r.targetUrl;
+
+      const score = r.overallScore;
+      const ring = document.getElementById("kpi-score-ring");
+      ring.style.strokeDashoffset = 97.4 - (score / 100) * 97.4;
+      ring.style.stroke = score >= 75 ? "#34D399" : score >= 50 ? "#38BDF8" : "#F87171";
+      document.getElementById("kpi-score-val").textContent = score;
+      document.getElementById("kpi-score-label").textContent = r.scoreLabel;
+      const delta = r.baseline ? score - r.baseline.overallScore : null;
+      document.getElementById("kpi-delta-score").textContent = delta !== null ? `${delta >= 0 ? "+" : ""}${delta} pts vs baseline` : "10-pillar avg";
+
+      document.getElementById("kpi-confidence-val").textContent = `${r.confidenceScore || 0}%`;
+      document.getElementById("kpi-confidence-sub").textContent = `${r.totalLoops || 3}-loop repeatability`;
+      document.getElementById("kpi-sources-val").textContent = r.totalUniqueSources || 0;
+      document.getElementById("kpi-sources-sub").textContent = `${r.confirmedMultiLoopUrls || 0} multi-loop confirmed`;
+      document.getElementById("kpi-citations-val").textContent = `${r.domainCitedStreamCount || 0} / ${(r.streams || []).length || 10}`;
+      const discEl = document.getElementById("kpi-discovery-val");
+      discEl.textContent = r.companyMentionedInCategory ? "Visible" : "Not Listed";
+      discEl.className = "text-xl xl:text-2xl font-extrabold tracking-tight mt-1 leading-tight " + (r.companyMentionedInCategory ? "text-emerald-400" : "text-rose-400");
+      document.getElementById("kpi-discovery-sub").textContent = r.categoryVisibilityTier || "Confirmed across loops";
+
+      document.getElementById("res-executive-summary").textContent = r.executiveSummary || "";
+      document.getElementById("res-fact-checks-list").innerHTML = (r.factChecks || []).map(fc =>
+        `<span class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-md border ${fc.found ? "bg-emerald-950/75 text-emerald-300 border-emerald-500/35" : "bg-red-950/75 text-rose-300 border-red-500/35"}">${fc.found ? "✓" : "✕"} ${escapeHtml(fc.fact)} (${fc.passes}/${fc.totalLoops})</span>`
+      ).join("") || '<span class="text-xs text-slate-400">No custom fact checks supplied.</span>';
+
+      const pillarColors = ["#3B82F6", "#38BDF8", "#10B981", "#14B8A6", "#60A5FA", "#818CF8", "#0EA5E9", "#F59E0B", "#2DD4BF", "#6366F1"];
+      document.getElementById("pillar-bars-list").innerHTML = (r.streams || []).map((s, idx) => `
+        <div>
+          <div class="flex items-center justify-between text-xs font-semibold mb-1"><span class="text-slate-200">${escapeHtml(s.label)}</span><span class="font-bold font-mono text-slate-100">${s.score}/100</span></div>
+          <div class="signal-track"><div class="signal-fill" style="width:${s.score}%; background-color:${s.score < 50 ? "#F87171" : pillarColors[idx % pillarColors.length]};"></div></div>
+        </div>
+      `).join("");
+
+      const bp = r.brandPerception || {};
+      document.getElementById("brand-sentiment-badge").textContent = `Sentiment: ${bp.sentiment || "Neutral"}`;
+      document.getElementById("brand-archetype-val").textContent = bp.archetype || "Brand Entity";
+      document.getElementById("brand-positioning-val").textContent = bp.aiPositioningStatement || r.executiveSummary || "—";
+      document.getElementById("brand-sentiment-reason").textContent = bp.sentimentReason || "";
+      const renderPills = (id, arr, cls) => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = (arr && arr.length) ? arr.map(t => `<span class="text-xs font-semibold px-2.5 py-1 rounded-md ${cls}">${escapeHtml(t)}</span>`).join("") : '<span class="text-xs text-slate-400">None surfaced</span>';
+      };
+      renderPills("brand-traits-list", bp.brandTraits, "bg-[#0B1324] text-emerald-300 border border-emerald-500/30");
+      renderPills("brand-friction-list", bp.frictionSignals, "bg-[#0B1324] text-rose-300 border border-red-500/30");
+      renderPills("brand-peers-list", bp.comparisonPeers, "bg-[#0B1324] text-sky-300 border border-blue-500/30");
+
+      document.getElementById("loop-audit-badge").textContent = `${r.confidenceScore || 0}% Repeatability • ${r.totalLoops || 3} Passes`;
+      document.getElementById("loop-log-grid").innerHTML = (r.loopLogs || []).map(l => `
+        <div class="rounded-xl bg-[#0B1324] border border-slate-700/80 p-4 space-y-2">
+          <div class="flex items-center justify-between gap-2"><span class="text-xs font-bold text-slate-100">${escapeHtml(l.title)}</span><span class="text-[10px] font-bold px-2 py-0.5 rounded-md ${l.categoryVisible ? 'bg-emerald-950/80 text-emerald-300' : 'bg-red-950/80 text-rose-300'}">${l.categoryVisible ? 'Category Hit' : 'Missed'}</span></div>
+          <p class="text-[11px] text-slate-300 leading-relaxed">${escapeHtml(l.note)}</p>
+          <div class="flex items-center justify-between text-[10px] text-slate-400 pt-1 border-t border-slate-800"><span>Domain Cited: <strong>${l.domainCited ? 'Yes' : 'No'}</strong></span><span class="font-mono">${l.sourcesFound} sources</span></div>
+        </div>
+      `).join("");
+
+      renderComparisonAndTrend(r);
+      renderAiEngineMatrix(r);
+      switchStreamTab(activeStreamTab);
+      renderPrintAllStreams(r);
+
+      document.getElementById("recommendations-list").innerHTML = (r.recommendations || []).map((rec, idx) => {
+        const prio = (rec.priority || "Medium").toLowerCase();
+        const cardStyle = prio === "critical" ? "rec-card-critical" : prio === "high" ? "rec-card-high" : "rec-card-medium";
+        return `
+          <div class="rounded-xl ${cardStyle} p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h4 class="text-sm sm:text-base font-extrabold text-slate-50">${idx + 1}. ${escapeHtml(rec.title)}</h4>
+              <span class="text-[11px] font-bold px-2.5 py-1 rounded-md bg-[#0B1324] border border-slate-700 text-slate-200">${escapeHtml(rec.priority)} • ${escapeHtml(rec.category || "GEO")}</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+              <div class="bg-[#0B1324]/90 rounded-lg p-3.5 border border-slate-700/80"><div class="text-[10px] font-bold uppercase text-slate-400 mb-1">Evidence</div>${escapeHtml(rec.evidence)}</div>
+              <div class="bg-[#0B1324]/90 rounded-lg p-3.5 border border-slate-700/80"><div class="text-[10px] font-bold uppercase text-sky-400 mb-1">Exact Fix</div>${escapeHtml(rec.action)}</div>
+              <div class="bg-[#0B1324]/90 rounded-lg p-3.5 border border-slate-700/80"><div class="text-[10px] font-bold uppercase text-emerald-400 mb-1">Expected Impact</div>${escapeHtml(rec.expectedImpact)}</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      renderTechnicalAuditSection(r);
+      document.getElementById("asset-faq-block").textContent = r.faqBlock || "";
+      document.getElementById("asset-schema-block").textContent = typeof r.jsonLdSchema === "string" ? r.jsonLdSchema : JSON.stringify(r.jsonLdSchema || {}, null, 2);
+    }
+
+    // =========================================================================
+    // BEFORE/AFTER COMPARISON & SVG TREND CHART
+    // =========================================================================
+    function setTrendMetric(metricKey) {
+      activeTrendMetric = metricKey;
+      document.querySelectorAll("[data-trend-metric]").forEach(btn => btn.classList.toggle("active", btn.getAttribute("data-trend-metric") === metricKey));
+      if (activeAuditReport) renderComparisonAndTrend(activeAuditReport);
+    }
+
+    function renderComparisonAndTrend(r) {
+      const base = r.baseline;
+      const diff = base ? (r.overallScore - base.overallScore) : 0;
+      document.getElementById("compare-status-pill").textContent = base ? `Overall ${diff >= 0 ? "+" : ""}${diff} pts since ${base.timestamp}` : "Single Snapshot";
+      document.getElementById("compare-baseline-date").textContent = base ? `Baseline: ${base.timestamp}` : "—";
+
+      document.getElementById("compare-pillars-list").innerHTML = (r.streams || []).map(cs => {
+        const bs = base?.streams?.find(s => s.key === cs.key);
+        const prev = bs ? bs.score : cs.score;
+        const d = cs.score - prev;
+        const dCls = d > 0 ? "text-emerald-400" : d < 0 ? "text-rose-400" : "text-slate-400";
+        return `<div class="flex items-center justify-between text-xs"><span class="text-slate-200">${escapeHtml(cs.label)}</span><span class="font-mono text-slate-300">${prev} → <strong class="text-white">${cs.score}</strong> <span class="${dCls} font-bold">(${d >= 0 ? "+" : ""}${d})</span></span></div>`;
+      }).join("");
+
+      document.getElementById("compare-engines-list").innerHTML = (r.aiEngines || []).map(ce => {
+        const be = base?.aiEngines?.find(e => e.engine === ce.engine);
+        const changed = be && be.visibility !== ce.visibility;
+        return `<div class="p-2.5 rounded-lg border ${changed ? "border-emerald-500/35 bg-emerald-950/20" : "border-slate-800 bg-[#111C2E]/70"} flex items-center justify-between text-xs"><span class="text-slate-100 truncate pr-2">${escapeHtml(ce.engine)}</span><span class="text-slate-300 shrink-0">${escapeHtml(be?.visibility || "—")} → <strong class="${changed ? "text-emerald-300" : "text-white"}">${escapeHtml(ce.visibility)}</strong></span></div>`;
+      }).join("");
+
+      const container = document.getElementById("trend-chart-container");
+      const pts = r.timeline || [{ label: "Current", note: "Current Audit", overallScore: r.overallScore, domainCitedStreamCount: r.domainCitedStreamCount, confidenceScore: r.confidenceScore }];
+      const maxVal = activeTrendMetric === "domainCitedStreamCount" ? 10 : 100;
+      const W = 720, H = 175, padX = 56, padY = 34;
+      const coords = pts.map((pt, i) => ({
+        x: pts.length === 1 ? W / 2 : padX + (i / (pts.length - 1)) * (W - padX * 2),
+        y: H - padY - (Math.min(maxVal, Number(pt[activeTrendMetric] || 0)) / maxVal) * (H - padY * 2),
+        val: Number(pt[activeTrendMetric] || 0),
+        label: pt.label,
+        note: pt.note || ""
+      }));
+      const linePath = coords.map((c, i) => `${i === 0 ? "M" : "L"}${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" ");
+      const areaPath = coords.length > 1 ? `${linePath} L${coords[coords.length - 1].x.toFixed(1)},${H - padY} L${coords[0].x.toFixed(1)},${H - padY} Z` : "";
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto">
+          <defs>
+            <linearGradient id="trendFill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.30" />
+              <stop offset="100%" stop-color="#38BDF8" stop-opacity="0.01" />
+            </linearGradient>
+          </defs>
+          <line x1="${padX}" y1="${H - padY}" x2="${W - padX}" y2="${H - padY}" stroke="#1E2D45" stroke-width="1" />
+          <line x1="${padX}" y1="${padY}" x2="${W - padX}" y2="${padY}" stroke="#1E2D45" stroke-dasharray="4 4" stroke-width="1" />
+          ${areaPath ? `<path d="${areaPath}" fill="url(#trendFill)" />` : ""}
+          ${coords.length > 1 ? `<path d="${linePath}" fill="none" stroke="#38BDF8" stroke-width="2.8" stroke-linecap="round" />` : ""}
+          ${coords.map(c => `
+            <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="5" fill="#0B1324" stroke="#38BDF8" stroke-width="2.5" />
+            <text x="${c.x.toFixed(1)}" y="${(c.y - 12).toFixed(1)}" text-anchor="middle" fill="#F8FAFC" font-size="11" font-weight="700" font-family="JetBrains Mono, monospace">${c.val}${activeTrendMetric === "confidenceScore" ? "%" : activeTrendMetric === "domainCitedStreamCount" ? "/10" : ""}</text>
+            <text x="${c.x.toFixed(1)}" y="${H - 12}" text-anchor="middle" fill="#94A3B8" font-size="10" font-weight="600">${escapeHtml(c.label)} • ${escapeHtml(c.note)}</text>
+          `).join("")}
+        </svg>
+      `;
+    }
+
+    // =========================================================================
+    // 8-ENGINE INTERACTIVE MATRIX
+    // =========================================================================
+    function setEngineFilter(filterKey) {
+      activeEngineFilter = filterKey;
+      document.querySelectorAll("[data-engine-filter]").forEach(btn => btn.classList.toggle("active", btn.getAttribute("data-engine-filter") === filterKey));
+      if (activeAuditReport) renderAiEngineMatrix(activeAuditReport);
+    }
+
+    function toggleAllEngineDetails() {
+      engineDetailsExpandedAll = !engineDetailsExpandedAll;
+      expandedEngineSet.clear();
+      const btn = document.getElementById("btn-toggle-engine-details");
+      if (btn) btn.textContent = engineDetailsExpandedAll ? "Compact View" : "Expand All Details";
+      if (activeAuditReport) renderAiEngineMatrix(activeAuditReport);
+    }
+
+    function toggleSingleEngineDetail(idx) {
+      if (engineDetailsExpandedAll) {
+        engineDetailsExpandedAll = false;
+        expandedEngineSet.clear();
+        (activeAuditReport?.aiEngines || []).forEach((_, i) => { if (i !== idx) expandedEngineSet.add(i); });
+        const btn = document.getElementById("btn-toggle-engine-details");
+        if (btn) btn.textContent = "Expand All Details";
+      } else {
+        if (expandedEngineSet.has(idx)) expandedEngineSet.delete(idx);
+        else expandedEngineSet.add(idx);
+      }
+      if (activeAuditReport) renderAiEngineMatrix(activeAuditReport);
+    }
+
+    function renderAiEngineMatrix(r) {
+      const container = document.getElementById("ai-engine-matrix");
+      if (!container) return;
+      const engines = (r.aiEngines || []).map((eng, idx) => ({ ...eng, _idx: idx }));
+      const filtered = activeEngineFilter === "all"
+        ? engines
+        : engines.filter(e => String(e.visibility || "Moderate").toLowerCase() === activeEngineFilter);
+
+      if (!filtered.length) {
+        container.innerHTML = `<div class="col-span-full bento-card p-8 text-center text-xs text-slate-400">No AI assistants match the "${escapeHtml(activeEngineFilter)}" filter.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(eng => {
+        const vis = String(eng.visibility || "Moderate").toLowerCase();
+        const badgeCls = vis === "high" ? "bg-emerald-600 text-white" : vis === "low" ? "bg-red-600 text-white" : "bg-amber-950/85 text-amber-300 border border-amber-500/35";
+        const score = eng.readinessScore || 65;
+        const scoreColor = score >= 75 ? "#34D399" : score >= 55 ? "#38BDF8" : "#F87171";
+        const accent = getEngineAccent(eng.engine);
+        const isOpen = engineDetailsExpandedAll || expandedEngineSet.has(eng._idx);
+
+        return `
+          <div class="bento-card p-5 sm:p-6 border-t-[3px] ${accent.border} flex flex-col justify-between space-y-4 min-w-0">
+            <div class="space-y-3.5">
+              <div class="flex items-start justify-between gap-3 pb-3 border-b border-slate-700/70">
+                <div class="min-w-0 space-y-1.5 flex-1">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full ${accent.dot} shrink-0"></span>
+                    <h4 class="text-base font-bold text-slate-50 leading-snug truncate">${escapeHtml(eng.engine)}</h4>
+                  </div>
+                  <div class="flex items-center gap-2.5">
+                    <div class="signal-track h-1.5 max-w-[130px]"><div class="signal-fill" style="width:${score}%; background-color:${scoreColor};"></div></div>
+                    <span class="text-[11px] font-bold font-mono text-slate-300">${score}/100</span>
+                    <span class="text-[10px] text-slate-400">• ${escapeHtml(eng.citationLikelihood || "Mention")}</span>
+                  </div>
+                </div>
+                <span class="text-[10px] font-bold px-2.5 py-1 rounded-md shrink-0 ${badgeCls}">${escapeHtml(eng.visibility)}</span>
+              </div>
+
+              <div class="rounded-xl bg-[#091122] border border-slate-700/80 border-l-[3px] border-l-sky-500 p-3.5 space-y-1">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-sky-400">Simulated AI Answer Preview</div>
+                <p class="text-xs text-slate-200 italic leading-relaxed">${escapeHtml(eng.simulatedAnswer || eng.whatItSees)}</p>
+              </div>
+
+              <div class="space-y-1.5 text-xs leading-relaxed">
+                <p class="text-slate-200"><strong class="text-slate-400">What It Sees:</strong> ${escapeHtml(eng.whatItSees)}</p>
+                <p class="text-slate-300"><strong class="text-slate-400">Why:</strong> ${escapeHtml(eng.whyOrWhyNot)}</p>
+              </div>
+
+              ${isOpen ? `
+                <div class="pt-3 border-t border-slate-700/70 space-y-3 fade-in">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-[11px]">
+                    <div class="rounded-lg bg-emerald-950/30 border border-emerald-500/25 p-2.5 space-y-1">
+                      <div class="text-[10px] font-bold uppercase text-emerald-400">Strengths</div>
+                      <ul class="space-y-1 text-slate-200 list-disc list-inside">${(eng.strengths || [eng.whatItSees]).map(s => `<li>${escapeHtml(s)}</li>`).join("")}</ul>
+                    </div>
+                    <div class="rounded-lg bg-red-950/30 border border-red-500/25 p-2.5 space-y-1">
+                      <div class="text-[10px] font-bold uppercase text-rose-400">Blind Spots</div>
+                      <ul class="space-y-1 text-slate-300 list-disc list-inside">${(eng.blindSpots || [eng.whyOrWhyNot]).map(b => `<li>${escapeHtml(b)}</li>`).join("")}</ul>
+                    </div>
+                  </div>
+                  <div class="rounded-lg bg-[#0B1324] border border-slate-700/80 p-3 space-y-1.5">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-teal-400">Targeted Action Plan</div>
+                    <ol class="space-y-1 text-xs text-slate-200 list-decimal list-inside">${(eng.actionPlan || [eng.topFix]).map(step => `<li>${escapeHtml(step)}</li>`).join("")}</ol>
+                  </div>
+                </div>
+              ` : ""}
+            </div>
+
+            <div class="pt-3 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs no-print">
+              <div class="flex items-center gap-3">
+                <a href="${escapeHtml(getLiveTestUrl(eng.engine, r.buyerPrompt))}" target="_blank" rel="noopener noreferrer" class="font-semibold text-sky-400 hover:underline">Test Live ↗</a>
+                <button type="button" onclick="copyRawText(activeAuditReport.buyerPrompt, 'Buyer prompt copied!')" class="text-[11px] font-medium text-slate-400 hover:text-slate-100">Copy Prompt</button>
+              </div>
+              <button type="button" onclick="toggleSingleEngineDetail(${eng._idx})" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-colors">
+                ${isOpen ? "Hide Details ▴" : "Deep Dive ▾"}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // =========================================================================
+    // 10-STREAM INSPECTOR & TECHNICAL AUDIT
+    // =========================================================================
+    function switchStreamTab(tabKey) {
+      activeStreamTab = tabKey;
+      document.querySelectorAll("[data-stream-tab]").forEach(btn => btn.classList.toggle("active", btn.getAttribute("data-stream-tab") === tabKey));
+      const body = document.getElementById("stream-inspector-body");
+      if (!body || !activeAuditReport) return;
+      const stream = (activeAuditReport.streams || []).find(s => s.key === tabKey) || (activeAuditReport.streams || [])[0];
+      if (!stream) return;
+      const targetDomain = activeAuditReport.targetDomain;
+      const sourcesHtml = (stream.sources || []).length
+        ? stream.sources.map(src => {
+            const isTarget = src.uri.toLowerCase().includes(targetDomain);
+            return `<div class="flex items-center justify-between gap-2 text-xs px-3 py-2 rounded-lg border ${isTarget ? 'bg-emerald-950/55 border-emerald-500/35' : 'bg-[#0B1324] border-slate-700/80'}"><a href="${escapeHtml(src.uri)}" target="_blank" rel="noopener noreferrer" class="text-sky-400 hover:underline truncate">${escapeHtml(src.title || src.uri)}</a>${isTarget ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-600 text-white">Official</span>' : ''}</div>`;
+          }).join("")
+        : '<div class="text-xs text-slate-400">No external web URLs returned for this stream.</div>';
+      body.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs"><div class="bg-[#0B1324] border border-slate-700/80 px-3.5 py-2 rounded-lg text-slate-300 flex-1"><strong>Query:</strong> ${escapeHtml(stream.query)}</div><span class="font-bold font-mono px-3 py-1 rounded-md bg-blue-600 text-white">Signal: ${stream.score}/100</span></div>
+          <p class="text-sm text-slate-200 leading-relaxed">${escapeHtml(stream.summary)}</p>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2">${sourcesHtml}</div>
+        </div>
+      `;
+    }
+
+    function renderPrintAllStreams(r) {
+      const el = document.getElementById("print-all-streams-container");
+      if (el) el.innerHTML = (r.streams || []).map(s => `<div class="p-3 border border-slate-300 rounded"><strong>${escapeHtml(s.label)} (${s.score}/100)</strong><p class="text-xs">${escapeHtml(s.summary)}</p></div>`).join("");
+    }
+
+    function renderTechnicalAuditSection(r) {
+      if (!r?.technicalAudit) return;
+      const ta = r.technicalAudit;
+      document.getElementById("tech-readiness-badge").textContent = ta.llmsTxtFound ? "AI-Ready • llms.txt Live" : "Crawlers Open • Add /llms.txt";
+      document.getElementById("tech-robots-status").textContent = ta.robotsTxtStatus || "Checked";
+      document.getElementById("tech-robots-link").href = ta.robotsTxtUrl || `https://${r.targetDomain}/robots.txt`;
+      document.getElementById("tech-crawlers-grid").innerHTML = (ta.crawlers || []).map(c => {
+        const st = String(c.status || "Unspecified").toLowerCase();
+        const pillCls = st.includes("block") ? "bg-red-600 text-white" : st.includes("allow") ? "bg-emerald-950/80 text-emerald-300 border border-emerald-500/35" : "bg-slate-800 text-slate-200";
+        return `
+          <div class="rounded-xl border border-slate-700/80 bg-[#0B1324] p-3.5 space-y-1">
+            <div class="flex items-center justify-between"><span class="text-xs font-bold font-mono text-slate-100">${escapeHtml(c.bot)}</span><span class="text-[10px] font-bold px-2 py-0.5 rounded ${pillCls}">${escapeHtml(c.status)}</span></div>
+            <div class="text-[10px] text-sky-400">${escapeHtml(c.owner)}</div>
+            <p class="text-[11px] text-slate-400">${escapeHtml(c.impact)}</p>
+          </div>
+        `;
+      }).join("");
+      document.getElementById("tech-schema-detected").innerHTML = (ta.existingSchemaTypes || []).map(t => `<span class="text-xs font-mono px-2.5 py-1 rounded bg-emerald-950/60 text-emerald-300 border border-emerald-500/30">${escapeHtml(t)}</span>`).join("");
+      document.getElementById("tech-schema-missing").innerHTML = (ta.missingSchemaFields || []).map(f => `<div class="text-xs text-slate-200 bg-[#111C2E] border border-red-500/25 rounded-lg px-3 py-1.5">+ ${escapeHtml(f)}</div>`).join("");
+      document.getElementById("tech-llms-status").textContent = ta.llmsTxtFound ? "Detected Live" : "Not Found";
+      document.getElementById("tech-llms-link").href = ta.llmsTxtUrl || `https://${r.targetDomain}/llms.txt`;
+      document.getElementById("asset-llms-txt").textContent = ta.llmsTxtContent || "";
+    }
+
+    function toggleRobotsPasteBox(force) {
+      const box = document.getElementById("robots-paste-drawer");
+      if (box) box.classList.toggle("hidden", typeof force === "boolean" ? !force : undefined);
+    }
+
+    function parsePastedRobotsTxt() {
+      if (!activeAuditReport?.technicalAudit) return;
+      const rawText = (document.getElementById("robots-paste-input")?.value || "").trim();
+      if (!rawText) return showToast("Paste your robots.txt text first.");
+      const lines = rawText.split(/\r?\n/).map(l => l.trim());
+      const rules = {};
+      let currentAgent = "";
+      lines.forEach(line => {
+        if (!line || line.startsWith("#")) return;
+        const mAgent = line.match(/^user-agent:\s*(.+)$/i);
+        if (mAgent) { currentAgent = mAgent[1].trim().toLowerCase(); if (!rules[currentAgent]) rules[currentAgent] = []; return; }
+        const mRule = line.match(/^(disallow|allow):\s*(.*)$/i);
+        if (mRule && currentAgent) rules[currentAgent].push({ type: mRule[1].toLowerCase(), path: mRule[2].trim() });
+      });
+      activeAuditReport.technicalAudit.crawlers = activeAuditReport.technicalAudit.crawlers.map(c => {
+        const agentRules = rules[c.bot.toLowerCase()] || rules["*"] || [];
+        const blocked = agentRules.some(r => r.type === "disallow" && r.path === "/");
+        return { ...c, status: blocked ? "Blocked" : "Allowed" };
+      });
+      activeAuditReport.technicalAudit.robotsTxtStatus = "Verified Locally via Pasted robots.txt";
+      renderTechnicalAuditSection(activeAuditReport);
+      toggleRobotsPasteBox(false);
+      showToast("Verified robots.txt AI crawler rules locally!");
+    }
+
+    function downloadLlmsTxt() {
+      if (activeAuditReport?.technicalAudit) triggerFileDownload("llms.txt", activeAuditReport.technicalAudit.llmsTxtContent || "", "text/plain;charset=utf-8");
+    }
+
+    // =========================================================================
+    // EXPORT, IMPORT & MODALS
+    // =========================================================================
+    function exportActiveJson() {
+      if (!activeAuditReport) return;
+      triggerFileDownload(`${activeAuditReport.company.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-geo-audit.json`, JSON.stringify(activeAuditReport, null, 2), "application/json;charset=utf-8");
+      showToast("Exported audit snapshot (.json)!");
+    }
+
+    function importCustomSnapshotJson(event) {
+      const file = event.target?.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(String(e.target.result || ""));
+          if (!parsed?.company || !Array.isArray(parsed.streams)) throw new Error("Invalid audit JSON");
+          activeCaseKey = "custom";
+          activeAuditReport = parsed;
+          renderCaseStudySwitcher();
+          renderAuditReport(parsed);
+          showToast(`Loaded custom audit: ${parsed.company}`);
+        } catch (err) {
+          showToast("Could not parse that .json file. Export one from the auditor first.");
+        }
+        event.target.value = "";
+      };
+      reader.readAsText(file);
+    }
+
+    function copyFullMarkdownReport() {
+      if (!activeAuditReport) return;
+      const r = activeAuditReport;
+      const md = `# GEO & AEO Deep Search Audit — ${r.company}\n- URL: ${r.targetUrl}\n- AI Visibility Score: ${r.overallScore}/100 (${r.scoreLabel})\n- Confidence: ${r.confidenceScore}% (${r.totalLoops} loops)\n\n## Executive Summary\n${r.executiveSummary}\n\n## Plain-Text FAQ Asset\n${r.faqBlock || ""}`;
+      copyRawText(md, "Markdown report copied!");
+    }
+
+    function openMetricInfo(key) {
+      const item = METRIC_GLOSSARY[key];
+      const modal = document.getElementById("metric-info-modal");
+      if (!item || !modal) return;
+      document.getElementById("info-modal-kicker").textContent = item.kicker;
+      document.getElementById("info-modal-title").textContent = item.title;
+      document.getElementById("info-modal-meaning").textContent = item.meaning;
+      document.getElementById("info-modal-why").textContent = item.why;
+      document.getElementById("info-modal-howto").textContent = item.howto;
+      modal.classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+    }
+    function closeMetricInfo() { document.getElementById("metric-info-modal")?.classList.add("hidden"); document.body.style.overflow = ""; }
+    function openArchitectureModal() { document.getElementById("arch-modal")?.classList.remove("hidden"); document.body.style.overflow = "hidden"; }
+    function closeArchitectureModal() { document.getElementById("arch-modal")?.classList.add("hidden"); document.body.style.overflow = ""; }
+    function openByokModal() { document.getElementById("byok-modal")?.classList.remove("hidden"); document.body.style.overflow = "hidden"; }
+    function closeByokModal() { document.getElementById("byok-modal")?.classList.add("hidden"); document.body.style.overflow = ""; }
+
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") { closeMetricInfo(); closeArchitectureModal(); closeByokModal(); }
+    });
+
+    // =========================================================================
+    // OPTIONAL BYOK LIVE SCAN (RUNS DIRECTLY IN REVIEWER'S BROWSER)
+    // =========================================================================
+    async function runLiveByokQuickAudit(event) {
+      event.preventDefault();
+      const key = document.getElementById("byok-key").value.trim();
+      const company = document.getElementById("byok-company").value.trim();
+      const url = document.getElementById("byok-url").value.trim();
+      const service = document.getElementById("byok-service").value.trim();
+      const statusEl = document.getElementById("byok-status");
+      const btn = document.getElementById("byok-submit-btn");
+
+      let domain = "";
+      try { domain = new URL(url).hostname.replace(/^www\./, "").toLowerCase(); } catch (e) { domain = url; }
+
+      btn.disabled = true;
+      btn.textContent = "Running Live Search...";
+      statusEl.classList.remove("hidden");
+      statusEl.textContent = `Running live Google Search–grounded GEO scan for ${company}...`;
+
+      try {
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`;
+        const prompt = `Use Google Search to perform a real GEO & AEO audit of "${company}" (${url}, service: "${service}"). Return ONLY valid JSON with keys: "overallScore" (0-100), "executiveSummary" (3 sentences), "categoryMentioned" (boolean), "brandArchetype", "sentiment", "positioning", "traits" (array of 3), "frictions" (array of 3), "peers" (array of 3), "pillarScores" (array of 10 integers 0-100 for: Brand Index, Category Discovery, Reviews, Reddit/X, Listicles, Social, Pricing/FAQ, Comparisons, Video, Brand Trust), "topFix", "faqBlock".`;
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], tools: [{ google_search: {} }], generationConfig: { temperature: 0.2 } })
+        });
+        if (!res.ok) throw new Error(`Gemini API returned HTTP ${res.status}. Check your API key.`);
+        const data = await res.json();
+        const text = (data.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("\n").trim();
+        const chunks = data.candidates?.[0]?.groundingMetadata?.groundingChunks || [];
+        const liveSources = chunks.filter(c => c?.web?.uri).map(c => ({ title: c.web.title || c.web.uri, uri: c.web.uri }));
+
+        let parsed = null;
+        try { parsed = JSON.parse(text); } catch (e) {
+          const m = text.match(/\{[\s\S]*\}/);
+          if (m) parsed = JSON.parse(m[0]);
+        }
+        if (!parsed) throw new Error("Could not parse structured JSON from response.");
+
+        const labels = ["1. Brand & Site Index", "2. Category Discovery", "3. Reviews & Maps", "4. Reddit & X Buzz", "5. Listicles & Press", "6. Meta & LinkedIn", "7. Pricing & FAQ AEO", "8. vs. Comparisons", "9. Video & Podcasts", "10. Brand Trust & PR"];
+        const keys = ["brand", "category", "reviews", "community", "listicles", "social", "pricingfaq", "comparisons", "multimedia", "brandtrust"];
+        const scores = Array.isArray(parsed.pillarScores) && parsed.pillarScores.length === 10 ? parsed.pillarScores : Array(10).fill(parsed.overallScore || 65);
+        const streams = keys.map((k, idx) => ({
+          key: k, label: labels[idx], score: Math.max(10, Math.min(100, Number(scores[idx]) || 60)),
+          domainCited: liveSources.some(s => s.uri.toLowerCase().includes(domain)),
+          query: `${company} ${service} (${labels[idx]})`,
+          summary: idx === 0 ? parsed.executiveSummary : `Live BYOK search signal scored ${scores[idx]}/100 for ${labels[idx]}.`,
+          sources: liveSources.slice(0, 4)
+        }));
+
+        const baseTemplate = JSON.parse(JSON.stringify(PORTFOLIO_CASE_STUDIES.notion));
+        const liveReport = {
+          ...baseTemplate,
+          id: "live_byok_" + Date.now(),
+          vertical: "Live BYOK Scan",
+          timestamp: new Date().toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" }),
+          company, targetUrl: url, targetDomain: domain, service, buyerPrompt: `Best ${service}`,
+          overallScore: Math.round(Number(parsed.overallScore) || 65),
+          scoreLabel: (parsed.overallScore || 65) >= 75 ? "Strong" : (parsed.overallScore || 65) >= 50 ? "Moderate" : "Developing",
+          confidenceScore: 86, totalLoops: 1, qualificationLabel: "Live BYOK Grounded Scan",
+          totalUniqueSources: liveSources.length, confirmedMultiLoopUrls: liveSources.length,
+          domainCitedStreamCount: streams.filter(s => s.domainCited).length,
+          companyMentionedInCategory: Boolean(parsed.categoryMentioned),
+          categoryVisibilityTier: parsed.categoryMentioned ? "Confirmed in live scan" : "Not listed in live scan",
+          executiveSummary: parsed.executiveSummary || "Live grounded scan completed.",
+          factChecks: [],
+          brandPerception: {
+            archetype: parsed.brandArchetype || "Live Brand Entity",
+            sentiment: parsed.sentiment || "Neutral",
+            aiPositioningStatement: parsed.positioning || parsed.executiveSummary,
+            sentimentReason: "Synthesized directly from live Google Search grounding.",
+            brandTraits: parsed.traits || [service],
+            frictionSignals: parsed.frictions || ["Run full 3-loop audit for deeper friction analysis"],
+            comparisonPeers: parsed.peers || ["Category peers"]
+          },
+          loopLogs: [{ title: "Live BYOK Grounded Pass", categoryVisible: Boolean(parsed.categoryMentioned), domainCited: liveSources.some(s => s.uri.toLowerCase().includes(domain)), sourcesFound: liveSources.length, note: `Completed live grounded lookup for ${company} (${domain}).` }],
+          streams,
+          faqBlock: parsed.faqBlock || `Q: What does ${company} offer?\nA: ${company} provides ${service}. Visit ${url} for details.`,
+          baseline: null,
+          timeline: [{ label: "Live Now", note: "BYOK Scan", overallScore: Math.round(Number(parsed.overallScore) || 65), domainCitedStreamCount: streams.filter(s => s.domainCited).length, confidenceScore: 86 }]
+        };
+
+        activeCaseKey = "custom";
+        activeAuditReport = liveReport;
+        renderCaseStudySwitcher();
+        renderAuditReport(liveReport);
+        closeByokModal();
+        showToast(`Live BYOK scan complete for ${company}!`);
+      } catch (err) {
+        statusEl.textContent = `Error: ${err.message}`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Run Live Grounded Scan";
+      }
+    }
+
+    // =========================================================================
+    // HOTBAR SCROLL-SPY & INITIALIZATION
+    // =========================================================================
+    function jumpToSection(secId) {
+      const el = document.getElementById(secId);
+      if (!el) return;
+      setActiveHotbarPill(secId);
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function setActiveHotbarPill(secId) {
+      document.querySelectorAll("[data-hotbar-target]").forEach(btn => {
+        const isMatch = btn.getAttribute("data-hotbar-target") === secId;
+        btn.classList.toggle("active", isMatch);
+      });
+    }
+
+    function initHotbarScrollSpy() {
+      const sectionIds = ["sec-overview", "sec-comparison", "sec-brand", "sec-engines", "sec-streams", "sec-roadmap", "sec-tech", "sec-assets"];
+      const elements = sectionIds.map(id => document.getElementById(id)).filter(Boolean);
+      if (!elements.length || typeof IntersectionObserver === "undefined") return;
+      hotbarObserver = new IntersectionObserver((entries) => {
+        const visible = entries.filter(e => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible.length) setActiveHotbarPill(visible[0].target.id);
+      }, { rootMargin: "-135px 0px -55% 0px", threshold: 0.01 });
+      elements.forEach(el => hotbarObserver.observe(el));
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+      selectCaseStudy("notion");
+      initHotbarScrollSpy();
+    });
+  </script>
+</body>
+</html>
